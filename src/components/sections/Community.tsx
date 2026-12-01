@@ -208,21 +208,27 @@ function LeadershipMap() {
         ))}
       </div>
 
-      <div className="al-lead-panel" key={active} aria-live="polite">
-        {l.images.length > 0 && (
-          <div className="al-lead-media">
-            <CardImageCarousel images={l.images} alt={l.title} imagePositions={l.imagePositions} />
+      {/* Every role's panel sits in the same grid cell, so the stack is always as tall as the
+          longest one and hovering between nodes never changes the page height. */}
+      <div className="al-lead-stack" aria-live="polite">
+        {roles.map((r, i) => (
+          <div className={"al-lead-panel" + (i === active ? " is-on" : "")} key={r.title}>
+            {r.images.length > 0 && (
+              <div className="al-lead-media">
+                <CardImageCarousel images={r.images} alt={r.title} imagePositions={r.imagePositions} />
+              </div>
+            )}
+            <div className="al-lead-body">
+              <h3>{r.title}</h3>
+              <div className="al-org">{r.org}</div>
+              <div className="al-date">{r.date} · {r.location}</div>
+              <ul className="al-bullets">
+                {r.bullets.map((b, k) => <li key={k}>{b}</li>)}
+              </ul>
+              <TagList tags={r.tags} max={4} />
+            </div>
           </div>
-        )}
-        <div className="al-lead-body">
-          <h3>{l.title}</h3>
-          <div className="al-org">{l.org}</div>
-          <div className="al-date">{l.date} · {l.location}</div>
-          <ul className="al-bullets">
-            {l.bullets.map((b, i) => <li key={i}>{b}</li>)}
-          </ul>
-          <TagList tags={l.tags} max={4} />
-        </div>
+        ))}
       </div>
     </div>
   );

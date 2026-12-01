@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { track } from "@vercel/analytics";
 import { CornerDownLeft, Search } from "lucide-react";
 import {
-  competitions, events, experiences, leadershipRoles, projects, testimonials, volunteerProjects,
+  competitions, events, experiences, leadershipRoles, personalTools, projects, testimonials, volunteerProjects,
 } from "../data/portfolioContent";
 import { useFocusTrap } from "../hooks/useFocusTrap";
 import { searchPortfolio } from "../lib/searchPortfolio";
@@ -27,6 +27,7 @@ const SECTIONS: { label: string; meta: string; target: string }[] = [
   { label: "Experience", meta: `${experiences.length} internships`, target: "experience" },
   { label: "Competitions", meta: `${competitions.length} results`, target: "competitions" },
   { label: "Projects", meta: `${projects.length} builds`, target: "projects" },
+  { label: "Tools", meta: `${personalTools.length} tools I built for myself`, target: "tools" },
   {
     label: "Community",
     meta: `${events.length + volunteerProjects.length + leadershipRoles.length} stories`,
@@ -46,6 +47,7 @@ const TYPE_LABEL: Record<string, string> = {
   experience: "Experience",
   competition: "Competition",
   project: "Project",
+  tool: "Tool",
   community: "Community",
   testimonial: "Testimonial",
 };

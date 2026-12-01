@@ -3,6 +3,7 @@ import { createPortal } from "react-dom";
 import useEmblaCarousel from "embla-carousel-react";
 import { ChevronLeft, ChevronRight, Maximize2 } from "lucide-react";
 import { useFocusTrap } from "../hooks/useFocusTrap";
+import { markFit } from "../lib/fitAxis";
 
 type CardImageCarouselProps = {
   images: string[];
@@ -10,9 +11,11 @@ type CardImageCarouselProps = {
   imgPos?: string;
   imagePositions?: string[];
   fit?: "cover" | "contain";
+  /** Fill the space around a contained image with a blurred copy of it (see .al-win-shot). */
+  backdrop?: boolean;
 };
 
-export function CardImageCarousel({ images, alt, imgPos, imagePositions, fit }: CardImageCarouselProps) {
+export function CardImageCarousel({ images, alt, imgPos, imagePositions, fit, backdrop }: CardImageCarouselProps) {
   const [emblaRef, emblaApi] = useEmblaCarousel({ loop: true });
   const [selectedIndex, setSelectedIndex] = useState(0);
   const [lightboxOpen, setLightboxOpen] = useState(false);
@@ -122,11 +125,16 @@ export function CardImageCarousel({ images, alt, imgPos, imagePositions, fit }: 
           {images.map((src, i) => {
             const position = imagePositions?.[i] ?? imgPos;
             return (
-            <div className="al-card-carousel__slide" key={src}>
+            <div
+              className="al-card-carousel__slide"
+              key={src}
+              style={backdrop ? ({ "--shot-bg": `url("${src}")` } as React.CSSProperties) : undefined}
+            >
               <img
                 src={src}
                 alt={`${alt}, photo ${i + 1} of ${images.length}`}
                 loading={i === 0 ? "eager" : "lazy"}
+                ref={backdrop ? markFit : undefined}
                 style={position ? { objectPosition: position } : undefined}
                 onError={(e) => ((e.target as HTMLImageElement).style.display = "none")}
               />

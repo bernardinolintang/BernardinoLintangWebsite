@@ -24,7 +24,7 @@ const STOPWORDS = new Set([
 ]);
 
 const TYPE_ORDER: PortfolioEntry["type"][] = [
-  "experience", "competition", "project", "community", "testimonial", "skill", "education", "profile",
+  "experience", "competition", "project", "tool", "community", "testimonial", "skill", "education", "profile",
 ];
 
 type Indexed = {

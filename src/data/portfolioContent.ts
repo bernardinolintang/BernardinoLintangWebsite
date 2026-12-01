@@ -66,6 +66,23 @@ export type Project = {
   testing?: string;
 };
 
+export type PersonalTool = {
+  name: string;
+  /* Letters shown in the gear hub. Falls back to the first letters of the name. */
+  short?: string;
+  tagline: string;
+  description: string;
+  builtWith: string[];
+  /* One line under the "Built with" chips. */
+  builtNote?: string;
+  tags: string[];
+  /* Screenshot or mockup in /public. Shown 16:9 at the top of the card. */
+  image?: string;
+  imageAlt?: string;
+  /* Optional. The "View on GitHub" button only renders when this is set. */
+  url?: string;
+};
+
 export type CommunityEvent = {
   title: string; date: string; description: string; tags: string[];
   image?: string; link?: string;
@@ -592,8 +609,8 @@ export const projects: Project[] = [
       "Lint, typecheck, 154 unit tests, end-to-end tests and the production build are all green.",
     tags: ["Next.js", "TypeScript", "Three.js", "Supabase", "Playwright"],
     pmTags: ["Privacy by Design", "Fit & Trust", "Human in the Loop"],
-    images: ["/wardrobe%20360%20cover%20page.png", "/wardrobe360-wardrobe.jpg"],
-    imagePositions: ["center 30%", "center top"],
+    images: ["/thumb-wardrobe360.png", "/wardrobe%20360%20cover%20page.png", "/wardrobe360-wardrobe.jpg"],
+    imagePositions: ["center center", "center 30%", "center top"],
   },
   {
     title: "NutriSnap",
@@ -608,7 +625,7 @@ export const projects: Project[] = [
       "Logging had to take seconds, or I'd stop doing it. So it's photo-first, with no sign-up and no accounts. You open it and start tracking, and each device keeps its own data.",
     tags: ["TanStack Start", "React", "TypeScript", "Supabase", "Gemini Vision", "Tailwind CSS"],
     pmTags: ["Health", "Fitness"],
-    images: ["/bitelog%20telegram.png", "/bitelog%20logo.jpg"],
+    images: ["/thumb-nutrisnap.png", "/bitelog%20telegram.png", "/bitelog%20logo.jpg"],
     imageFit: "contain",
   },
   {
@@ -622,7 +639,7 @@ export const projects: Project[] = [
       "Anonymity had to hold against the advisor too, not just other mentees, so the schema has no author column at all. Trust isn't a UI promise, it's structurally impossible to break.",
     tags: ["Telegram Mini App", "Next.js", "TypeScript", "Supabase", "Groq LLM"],
     pmTags: ["Community", "Mentorship"],
-    image: "/qa-board-screenshot.png",
+    images: ["/thumb-qa-board.png", "/qa-board-screenshot.png"],
     imageFit: "contain",
   },
   {
@@ -636,7 +653,7 @@ export const projects: Project[] = [
       "Auto fill from a resume upload removes the blank page problem before users even start typing.",
     tags: ["LLM", "Groq", "TypeScript", "AI Agent"],
     pmTags: ["Workflow Fit", "Human Review"],
-    image: "/Cover Letter Maker Image.jpg",
+    images: ["/thumb-covercraft.png", "/Cover Letter Maker Image.jpg"],
     liveDemo: "https://cover-letter-maker-one.vercel.app/",
     github: "https://github.com/bernardinolintang/Cover-Letter-Maker",
   },
@@ -650,7 +667,7 @@ export const projects: Project[] = [
     productDecision:
       "Made progress shareable and region based, turning a simple tracker into something motivating enough to keep using.",
     tags: ["React", "TypeScript", "Supabase", "Google Maps", "Cloudflare"],
-    image: "/AF Tracker Image.jpg",
+    images: ["/thumb-af-tracker.png", "/AF Tracker Image.jpg"],
     liveDemo: "https://af-journey-map.vercel.app/",
     github: "https://github.com/bernardinolintang/af-journey-map",
   },
@@ -664,7 +681,7 @@ export const projects: Project[] = [
     productDecision:
       "Added visited / want-to-go / notes on each place, turning a location checklist into a personal exploration journal rather than a static directory.",
     tags: ["Next.js", "TypeScript", "Tailwind CSS", "Google Maps", "Leaflet"],
-    image: "/Eksplorasi%20Cover%20Page.png",
+    images: ["/thumb-eksplorasi.png", "/eksplorasi-screenshot.png"],
     liveDemo: "https://eksplorasi.vercel.app/",
     github: "https://github.com/bernardinolintang?tab=repositories",
   },
@@ -697,8 +714,8 @@ export const projects: Project[] = [
       "Python and PyTorch for the models, served through a FastAPI API backed by PostgreSQL. Docker packages the service and its dependencies into reproducible containers, so the same build runs on a laptop and in the cloud. Kubernetes (MicroK8s) on NUS Ronin cloud deploys those containers and keeps them running. 193 automated ML, API, UI and end-to-end tests cover the pipeline.",
     tags: ["PyTorch", "Temporal Fusion Transformer", "Box-Tiao ARIMAX", "FastAPI", "PostgreSQL", "Docker", "Kubernetes", "Python"],
     pmTags: ["Decision Support", "Uncertainty", "Evaluation"],
-    images: ["/coe-compass-group.jpg", "/coe-compass-cover.jpg"],
-    imagePositions: ["center 40%", "center center"],
+    images: ["/coe-compass-cover.jpg", "/coe-compass-group.jpg"],
+    imagePositions: ["center center", "center 40%"],
     liveDemo: "https://coe-compass.vercel.app/",
   },
   {
@@ -752,6 +769,38 @@ export const projects: Project[] = [
     tags: ["R", "Data Science", "Music Analysis", "Metacritic API"],
     image: "/dsa2101.jpg",
     github: "https://github.com/bernardinolintang/DSA2101-Taylor-Swift-Music-Analysis",
+  },
+];
+
+/* ---------- Tools I built for myself ---------- */
+/* One gear per tool in the Projects section. Add an entry and a gear appears,
+   with the cluster re-flowing around it. Leave `url` out until there's a repo. */
+
+export const personalTools: PersonalTool[] = [
+  {
+    name: "Quick Copy",
+    short: "QC",
+    tagline: "My links and application details, one click away.",
+    description:
+      "A tiny always-on-top Windows window with Copy buttons for my name, email, phone number, LinkedIn, GitHub, portfolio website, university and degree. I click Copy and paste into any application form, so I never hunt for links or details when applying for jobs or filling out forms.",
+    builtWith: ["PowerShell", "Windows"],
+    builtNote: "Runs with no admin rights or installs, and can start automatically on login.",
+    tags: ["Productivity", "Windows", "Automation"],
+    image: "/tool-quick-copy.png",
+    imageAlt:
+      "The Quick Copy window beside a job application form, with the LinkedIn field being filled and a \"Copied LinkedIn!\" message showing.",
+  },
+  {
+    name: "Convert Files",
+    short: "CF",
+    tagline: "Drag a file, pick a format, done.",
+    description:
+      "A Windows file converter built into my daily workflow. Drag files onto the window, or right-click a file in Explorer and choose a format. While you drag files, translucent tiles appear for each format the file can become. Handles images (JPG, PNG, WebP, HEIC), PDF, Word, Excel, PowerPoint, text, video and audio. The original file is never modified or overwritten.",
+    builtWith: ["Python", "Tkinter", "Pillow", "pypdfium2", "ffmpeg", "Windows shell extension (MSIX)"],
+    tags: ["Productivity", "Windows", "File Conversion"],
+    image: "/tool-convert-files.png",
+    imageAlt:
+      "The Convert Files window with its drop zone and a list of converted files, next to the format tiles that appear while dragging a file.",
   },
 ];
 

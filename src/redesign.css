@@ -513,22 +513,45 @@
   overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
 }
 .al-win-chrome span.is-live::before { content: "●"; color: #28c840; margin-right: 6px; font-size: 9px; vertical-align: 1px; }
-.al-win-shot { position: relative; height: clamp(140px, 24vh, 280px); overflow: hidden; background: #0b0b0f; flex-shrink: 0; }
-.al-win-shot img {
-  display: block; width: 100%; height: 100%; object-fit: cover;
+/* Locked to the thumbnails' own shape (1914 x 822, ~21:9) so they fill the frame exactly. */
+.al-win-shot {
+  position: relative; aspect-ratio: 1914 / 822; overflow: hidden; background: #0b0b0f; flex-shrink: 0;
+  display: grid; grid-template: minmax(0, 100%) / minmax(0, 100%); place-items: center;
+}
+/* Fit any aspect ratio: the whole image is always shown (never cropped), a blurred copy of it
+   fills whatever space is left, and the image's own edges are feathered into that blur so
+   there is no hard line where the picture stops. */
+.al-win-shot::before,
+.al-win-shot .al-card-carousel__slide::before {
+  content: ""; position: absolute; inset: -24px; background: var(--shot-bg) center / cover no-repeat;
+  filter: blur(22px) brightness(.8) saturate(1.2);
+}
+.al-win-shot > img,
+.al-win-shot .al-card-carousel__slide img {
+  position: relative; z-index: 1; grid-area: 1 / 1; display: block;
+  width: auto; height: auto; max-width: 100%; max-height: 100%; object-fit: contain;
   transition: transform .7s var(--ease-out);
 }
-.al-win-shot:hover img {
-  transform: scale(1.08) translate(calc(var(--sx, 0) * -2.5%), calc(var(--sy, 0) * -2.5%));
+/* Feather only the edges that stop short of the frame (set by markFit in lib/fitAxis.ts). */
+.al-win-shot img[data-fit="wide"] {
+  -webkit-mask-image: linear-gradient(to bottom, transparent, #000 14%, #000 86%, transparent);
+  mask-image: linear-gradient(to bottom, transparent, #000 14%, #000 86%, transparent);
 }
-.al-win-shot.is-contain img { object-fit: contain; }
+.al-win-shot img[data-fit="tall"] {
+  -webkit-mask-image: linear-gradient(to right, transparent, #000 7%, #000 93%, transparent);
+  mask-image: linear-gradient(to right, transparent, #000 7%, #000 93%, transparent);
+}
+.al-win-shot > img:hover, .al-win-shot:hover > img { transform: scale(1.03); }
+.al-win-shot .al-card-carousel__slide {
+  position: relative; background: #0b0b0f;
+  display: grid; grid-template: minmax(0, 100%) / minmax(0, 100%); place-items: center;
+}
 /* Photo carousel inside the window: fill the frame, arrows always visible (no hover on touch) */
 .al-win-shot.is-multi .al-card-carousel,
 .al-win-shot.is-multi .al-card-carousel__viewport,
 .al-win-shot.is-multi .al-card-carousel__track,
-.al-win-shot.is-multi .al-card-carousel__slide,
-.al-win-shot.is-multi .al-card-carousel__slide img { height: 100%; }
-.al-win-shot.is-multi:hover .al-card-carousel__slide img { transform: none; }
+.al-win-shot.is-multi .al-card-carousel__slide { height: 100%; }
+.al-win-shot.is-multi .al-card-carousel { width: 100%; grid-area: 1 / 1; }
 .al-win-shot.is-multi .al-card-carousel__btn { opacity: 1; }
 .al-win-body { display: flex; flex-direction: column; flex: 1; padding: 16px 22px 20px; }
 .al-win-top { display: flex; justify-content: space-between; gap: 10px; font: 600 12px/1.3 var(--mono); color: var(--al-ink-2); }
@@ -557,11 +580,13 @@
 .al-reel-row:focus-visible { outline: 2px solid var(--al-accent); outline-offset: 4px; border-radius: 12px; }
 /* Shadow kept small enough to fit the row's padding, or the scroll edge clips it into a band. */
 .al-reel-row .al-win {
-  flex-basis: min(420px, 84vw); scroll-snap-align: start;
+  flex-basis: min(480px, 84vw); scroll-snap-align: start;
   box-shadow: 0 1px 2px rgba(0,0,0,.05), 0 4px 12px rgba(15,23,42,.06);
 }
 .al-reel-row .al-win-end { flex-basis: min(280px, 70vw); }
-.al-reel-row .al-win-shot { height: 210px; }
+.al-reel-section { padding-top: 56px; padding-bottom: 24px; }
+.al-reel-section .al-win-line { -webkit-line-clamp: 3; }
+.al-reel-row .al-win:not(.al-win-end) { opacity: 1; transform: none; }
 .al-scroll-row .al-reel-row ~ .al-scroll-row__btn { top: 45%; }
 @media (max-height: 820px) {
   .al-reel-head { margin-bottom: 14px; }
@@ -662,6 +687,10 @@
 /* The portrait's face sits in its top third: anchor to the top and zoom in so it lands mid-circle. */
 .al-node-me .al-node-img img { object-position: 50% 0; transform: scale(1.34); transform-origin: 50% 0; }
 .al-lead-panel { background: #fff; border-radius: 22px; overflow: hidden; box-shadow: var(--al-shadow); animation: al-swap .45s var(--ease-out); }
+/* Leadership: all panels share one grid cell so the area never changes height between roles. */
+.al-lead-stack { display: grid; }
+.al-lead-stack .al-lead-panel { grid-area: 1 / 1; align-self: start; visibility: hidden; animation: none; }
+.al-lead-stack .al-lead-panel.is-on { visibility: visible; animation: al-swap .45s var(--ease-out); }
 .al-lead-media img { display: block; width: 100%; height: 230px; object-fit: cover; }
 .al-lead-media .al-card-carousel__slide img { height: 230px; }
 .al-lead-body { padding: 22px 26px 26px; }
@@ -1141,3 +1170,135 @@
 .al-stage-org a { color: inherit; text-decoration: none; }
 .al-stage-org a:hover { text-decoration: underline; }
 .al-story-btn { margin-top: 16px; }
+
+/* ==========================================================================
+   TOOLS I BUILT FOR MYSELF: one gear, cut into a slice per tool, plus a card.
+   The card is on the left and the gear on the right; phones stack gear first.
+   ========================================================================== */
+#tools.al-section { padding-top: 24px; padding-bottom: 64px; scroll-margin-top: 48px; }
+.al-tools-head .al-title h2 { margin-bottom: 14px; }
+.al-tools-sub {
+  max-width: 560px; margin: 0 0 48px; font-size: clamp(16px, 1.7vw, 19px); line-height: 1.5;
+  color: var(--al-ink-2); letter-spacing: -.005em;
+}
+.al-tools-sub b { color: var(--al-ink); font-weight: 600; }
+
+.al-tools-grid { align-items: center; }
+.al-gears { width: 100%; max-width: 520px; margin: 0 auto; order: 2; border-radius: 28px; }
+.al-wheel {
+  display: block; width: 100%; height: auto; overflow: visible; cursor: grab;
+  touch-action: pan-y; user-select: none; -webkit-user-select: none;
+}
+.al-wheel.is-dragging { cursor: grabbing; }
+.al-wheel.is-dragging .al-sector { transition: none; }
+
+.al-sector {
+  cursor: inherit; outline: none;
+  transition: transform .45s var(--ease-out), opacity .35s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+.al-sector-body {
+  fill: url(#al-steel); stroke: #a3abc0; stroke-width: 1.6; stroke-linejoin: round;
+  transition: fill .3s ease, stroke .3s ease, filter .35s ease;
+}
+.al-sector:hover:not(.is-on) .al-sector-body { fill: #d6dcea; }
+.al-sector.is-on { transform: translate(var(--dx), var(--dy)); }
+.al-sector.is-on .al-sector-body {
+  fill: url(#al-steel-on); stroke: var(--al-accent); stroke-width: 3;
+  filter: drop-shadow(0 10px 18px rgba(0,113,227,.3));
+}
+.al-sector:focus-visible .al-sector-body { stroke: var(--al-accent); stroke-width: 3.5; stroke-dasharray: 9 6; }
+.al-sector.al-card-highlight { animation: none; }
+.al-sector.al-card-highlight .al-sector-body { animation: al-gear-pulse 1.6s ease-out; }
+@keyframes al-gear-pulse {
+  0%, 55% { filter: drop-shadow(0 0 16px rgba(0,113,227,.8)); }
+  100% { filter: none; }
+}
+/* The other slices step back while one is chosen. */
+.al-wheel:has(.al-sector.is-on) .al-sector:not(.is-on) { opacity: .82; }
+
+.al-sector-label {
+  font-size: 19px; font-weight: 700; letter-spacing: -.01em; fill: var(--al-ink);
+  pointer-events: none; user-select: none; transition: fill .3s ease;
+}
+.al-sector.is-on .al-sector-label { fill: #0a4fa8; }
+
+.al-cog { fill: #dde2ee; stroke: #a3abc0; stroke-width: 1.5; stroke-linejoin: round; }
+.al-hub { fill: #fff; stroke: #a3abc0; stroke-width: 1.5; }
+.al-hub-text { fill: var(--al-accent); font-family: var(--mono); font-weight: 700; letter-spacing: .02em; user-select: none; }
+
+/* Detail card */
+.al-tool-panel { animation: none; }
+.al-tool-media {
+  position: relative; display: grid; width: calc(100% - 24px); aspect-ratio: 16 / 9; overflow: hidden;
+  margin: 12px 12px 0; padding: 0; border-radius: 14px; border: 1px solid rgba(0,0,0,.07);
+  background: #eef0f5; cursor: zoom-in; font-family: inherit; color: inherit;
+}
+.al-tool-media:disabled { cursor: default; }
+.al-tool-media img {
+  grid-area: 1 / 1; width: 100%; height: 100%; object-fit: cover; display: block;
+  opacity: 0; transition: opacity .45s ease, scale .6s var(--ease-out);
+}
+.al-tool-media img.is-on { opacity: 1; }
+.al-tool-media:hover img.is-on, .al-tool-media:focus-visible img.is-on { scale: 1.025; }
+.al-tool-media:focus-visible { outline: 2px solid var(--al-accent); outline-offset: 3px; }
+.al-tool-zoom {
+  position: absolute; right: 10px; bottom: 10px; display: inline-flex; align-items: center; gap: 6px;
+  padding: 7px 12px; border-radius: 980px; font-size: 12.5px; font-weight: 600; line-height: 1;
+  color: #fff; background: rgba(29,29,31,.78); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
+  opacity: .92; transition: opacity .25s ease, transform .25s var(--ease-out);
+}
+.al-tool-media:hover .al-tool-zoom { opacity: 1; transform: translateY(-1px); }
+/* Every tool's text sits in the same cell, so the card keeps the height of the
+   tallest one and the page below never jumps when the selection changes. */
+.al-tool-stack { display: grid; }
+.al-tool-body {
+  grid-area: 1 / 1; opacity: 0; visibility: hidden; transform: translateY(8px);
+  transition: opacity .35s ease, transform .45s var(--ease-out), visibility 0s .35s;
+}
+.al-tool-body.is-on { opacity: 1; visibility: visible; transform: none; transition: opacity .4s ease .08s, transform .5s var(--ease-out) .08s, visibility 0s; }
+.al-tool-tag { margin: 4px 0 0; font-size: 15.5px; font-weight: 600; color: var(--al-accent); line-height: 1.35; }
+.al-tool-desc { margin: 12px 0 0; font-size: 15px; line-height: 1.55; color: var(--ink-body); }
+.al-tool-built { margin-top: 18px; }
+.al-tool-kicker { display: block; font: 600 11px/1 var(--mono); letter-spacing: .1em; text-transform: uppercase; color: var(--al-ink-2); }
+.al-tool-built .al-tags { margin-top: 8px; }
+.al-tool-note { margin: 8px 0 0; font-size: 13.5px; line-height: 1.45; color: var(--al-ink-2); }
+.al-tool-tags { margin-top: 14px; }
+.al-tag-soft { background: rgba(0,113,227,.08); color: var(--al-accent); }
+.al-tool-btn { font-size: 14px; padding: 9px 18px; }
+
+/* Full-size screenshot */
+.al-shotbox {
+  position: fixed; inset: 0; z-index: 1200; display: flex; align-items: center; justify-content: center;
+  padding: 56px 64px; background: rgba(10,12,18,.82); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+  animation: al-shotbox-in .3s ease; cursor: zoom-out;
+}
+@keyframes al-shotbox-in { from { opacity: 0; } }
+.al-shotbox-fig { margin: 0; max-width: 100%; max-height: 100%; display: flex; flex-direction: column; align-items: center; gap: 12px; cursor: default; }
+.al-shotbox-fig img {
+  display: block; max-width: min(100%, 1500px); max-height: calc(100vh - 150px); width: auto; height: auto;
+  border-radius: 12px; background: #fff; box-shadow: 0 30px 80px rgba(0,0,0,.5);
+}
+.al-shotbox-fig figcaption { font-size: 14px; font-weight: 600; color: rgba(255,255,255,.85); }
+.al-shotbox-close, .al-shotbox-nav {
+  position: absolute; display: flex; align-items: center; justify-content: center; border: 0; cursor: pointer;
+  color: #fff; background: rgba(255,255,255,.14); border-radius: 50%; font-family: inherit; line-height: 1;
+  transition: background .2s ease;
+}
+.al-shotbox-close:hover, .al-shotbox-nav:hover { background: rgba(255,255,255,.28); }
+.al-shotbox-close { top: 16px; right: 18px; width: 42px; height: 42px; font-size: 28px; }
+.al-shotbox-nav { top: 50%; width: 46px; height: 46px; margin-top: -23px; font-size: 32px; padding-bottom: 4px; }
+.al-shotbox-nav.is-prev { left: 14px; }
+.al-shotbox-nav.is-next { right: 14px; }
+
+@media (max-width: 860px) {
+  .al-gears { order: 0; max-width: 420px; }
+  .al-tools-sub { margin-bottom: 32px; }
+  .al-sector-label { font-size: 21px; }
+  .al-shotbox { padding: 64px 14px 28px; }
+  .al-shotbox-nav { top: auto; bottom: 14px; margin-top: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .al-sector, .al-tool-body, .al-tool-media img, .al-shotbox { transition-duration: .01s; animation: none; }
+  .al-sector.al-card-highlight .al-sector-body { animation: none; }
+}

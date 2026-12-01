@@ -9,6 +9,7 @@ import {
   events,
   experiences,
   leadershipRoles,
+  personalTools,
   profile,
   projects,
   skills,
@@ -31,6 +32,7 @@ export type PortfolioEntry = {
     | "experience"
     | "competition"
     | "project"
+    | "tool"
     | "skill"
     | "education"
     | "community"
@@ -69,6 +71,8 @@ const EXTRA_KEYWORDS: Record<string, string[]> = {
   "dna-binding": ["bioinformatics", "classification", "coursework", "benchmarking", "deep learning"],
   "question-bank": ["education", "flask", "coursework", "search", "full-text"],
   "taylor-swift": ["r", "eda", "music", "statistics", "visualisation", "coursework"],
+  "quick-copy": ["tools", "windows", "powershell", "clipboard", "application form", "job applications", "autofill", "productivity", "automation", "personal tool", "side project"],
+  "convert-files": ["tools", "windows", "file converter", "conversion", "heic", "pdf", "ffmpeg", "pillow", "tkinter", "msix", "explorer", "right-click", "drag and drop", "productivity", "personal tool", "side project"],
   "product-club": ["a/b testing", "product management", "public speaking", "statistics", "experiment"],
 };
 
@@ -215,6 +219,27 @@ function buildKnowledge(): PortfolioEntry[] {
       url: "#" + slugify(p.title),
       demoUrl: p.liveDemo ?? p.github,
       demoLabel: p.liveDemo ? "Try the live project" : p.github ? "View the code on GitHub" : undefined,
+    }));
+  }
+
+  for (const t of personalTools) {
+    entries.push(makeEntry({
+      id: slugify(t.name),
+      type: "tool",
+      title: t.name,
+      badge: "Tool",
+      summary: `${t.tagline} ${t.description}`.slice(0, 220),
+      details: [
+        t.description,
+        "A small personal tool Bernard built for himself and uses day to day, shown in the Tools section under Projects.",
+        `Built with: ${t.builtWith.join(", ")}.${t.builtNote ? " " + t.builtNote : ""}`,
+        ...(t.url ? ["Source code available on GitHub."] : []),
+      ],
+      skills: [...t.builtWith, ...t.tags],
+      keywords: ["tool", "tools", "built for myself", "personal tool", "daily use", "utility"],
+      url: "#" + slugify(t.name),
+      demoUrl: t.url,
+      demoLabel: t.url ? "View on GitHub" : undefined,
     }));
   }
 

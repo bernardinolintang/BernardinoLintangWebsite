@@ -180,6 +180,13 @@ const TYPE_INTENT: { type: PortfolioEntry["type"]; signals: string[] }[] = [
     ],
   },
   {
+    type: "tool",
+    signals: [
+      "personal tool", "personal tools", "tools he built", "tools has he built", "tools did he build",
+      "tools you built", "tools i built", "small tools", "built for himself", "own tools", "daily tools",
+    ],
+  },
+  {
     type: "competition",
     signals: [
       "competition", "competitions", "hackathon", "hackathons", "datathon",
