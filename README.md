@@ -1,10 +1,10 @@
-# Bernardino Lintang — Portfolio Website
+# Bernardino Lintang: Portfolio Website
 
-[![Deployed on Vercel](https://img.shields.io/badge/Deployed%20on-Vercel-000000?style=for-the-badge&logo=vercel&logoColor=white)](https://bernardino-lintang-website.vercel.app/)
+[![Deployed on Vercel](https://img.shields.io/badge/Deployed%20on-Vercel-000000?style=for-the-badge&logo=vercel&logoColor=white)](https://bernardinolintang.com)
 
-Personal portfolio website for **Bernardino Lintang**, a final-year BSc (Hons) Data Science & Analytics student at the National University of Singapore (NUS) and AI/data product builder, graduating Jun 2027 and available from Jul 2027 for AI product, product analytics and applied AI roles.
+Personal portfolio website for **Bernardino Lintang**, a final year Data Science and Analytics student at the National University of Singapore (NUS), graduating June 2027. I build AI and data products and I am looking for graduate roles from July 2027 in product management, product analytics and applied AI.
 
-**Live:** [bernardinolintang.com](https://bernardinolintang.com/)
+**Live:** [bernardinolintang.com](https://bernardinolintang.com)
 
 ---
 
