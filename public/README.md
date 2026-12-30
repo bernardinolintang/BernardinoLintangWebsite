@@ -1,11 +1,7 @@
+# public/
 
-  # Bernard Website Wireframe
+Static files served as-is.
 
-  This is a code bundle for Bernard Website Wireframe. The original project is available at https://www.figma.com/design/3SbjVqm5TMhAJLmdlUR6DR/Bernard-Website-Wireframe.
-
-  ## Running the code
-
-  Run `npm i` to install the dependencies.
-
-  Run `npm run dev` to start the development server.
-  
+- `robots.txt` and `sitemap.xml` are real files; Vercel serves them before the SPA rewrite.
+- `og-card.png` is the link-preview image (source: `scripts/og-card.html`).
+- Anything in this folder is public. There is deliberately no resume PDF here.

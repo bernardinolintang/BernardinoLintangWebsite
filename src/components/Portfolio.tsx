@@ -1,17 +1,12 @@
-import { useEffect, useState } from "react";
+import { Suspense, lazy, useEffect, useState } from "react";
 import "../apple.css";
 import "../redesign.css";
-import { Search } from "lucide-react";
-import { PortfolioChat } from "./PortfolioChat";
-import { CommandPalette } from "./CommandPalette";
-import { VisitorCounter } from "./VisitorCounter";
-import { startFunnel, trackAction } from "../lib/funnel";
-import { useFocusTrap } from "../hooks/useFocusTrap";
+import { Github, Linkedin, Mail, MapPin, Search } from "lucide-react";
+import { startFunnel } from "../lib/funnel";
 import {
   competitions, events, experiences, leadershipRoles, profile, projects, skills, testimonials, volunteerProjects,
 } from "../data/portfolioContent";
-import { openPalette, useMediaQuery } from "../lib/scrollFx";
-import { splitSentences } from "../lib/text";
+import { holdRequest, openPalette, takePendingRequest } from "../lib/scrollFx";
 import { CountUp, SectionTitle } from "./sections/shared";
 import { Hero } from "./sections/Hero";
 import { CareerRail } from "./sections/CareerRail";
@@ -19,6 +14,58 @@ import { Leaderboard } from "./sections/Leaderboard";
 import { ProjectReel } from "./sections/ProjectReel";
 import { Community } from "./sections/Community";
 import { Testimonials } from "./sections/Testimonials";
+
+/* The assistant (it carries a PDF library) and the search palette are not needed to
+   read the page, so they load after first paint. If someone reaches for them before
+   they have arrived (Ctrl+K, "Ask" chips), the request is held and replayed. */
+const PortfolioChat = lazy(() => import("./PortfolioChat").then((m) => ({ default: m.PortfolioChat })));
+const CommandPalette = lazy(() => import("./CommandPalette").then((m) => ({ default: m.CommandPalette })));
+
+function ReplayPending() {
+  useEffect(() => {
+    const p = takePendingRequest();
+    if (p) window.dispatchEvent(new CustomEvent(p.type, { detail: p.detail }));
+  }, []);
+  return null;
+}
+
+function LazyTools() {
+  const [on, setOn] = useState(false);
+  useEffect(() => {
+    if (on) return;
+    const hold = (e: Event) => {
+      holdRequest(e);
+      setOn(true);
+    };
+    const onKey = (e: KeyboardEvent) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
+        e.preventDefault();
+        holdRequest(new CustomEvent("bl-palette", { detail: {} }));
+        setOn(true);
+      }
+    };
+    window.addEventListener("bl-ask", hold);
+    window.addEventListener("bl-palette", hold);
+    window.addEventListener("keydown", onKey);
+    const w = window as Window & { requestIdleCallback?: (cb: () => void, o?: { timeout: number }) => number };
+    const id = w.requestIdleCallback ? w.requestIdleCallback(() => setOn(true), { timeout: 4000 }) : window.setTimeout(() => setOn(true), 2500);
+    return () => {
+      window.removeEventListener("bl-ask", hold);
+      window.removeEventListener("bl-palette", hold);
+      window.removeEventListener("keydown", onKey);
+      if (w.cancelIdleCallback && w.requestIdleCallback) w.cancelIdleCallback(id);
+      else window.clearTimeout(id);
+    };
+  }, [on]);
+  if (!on) return null;
+  return (
+    <Suspense fallback={null}>
+      <PortfolioChat />
+      <CommandPalette />
+      <ReplayPending />
+    </Suspense>
+  );
+}
 
 /* Reveal-on-scroll for every .al-rv element. Sections swap layouts when the
    window crosses a breakpoint, so newly mounted elements are picked up too. */
@@ -117,6 +164,18 @@ const NAV = [
   ["Contact", "contact"],
 ];
 
+/* Chapter numbers, in page order. Self projects, tools and school projects are one
+   chapter (04); testimonials is 06 and Contact is 07, so every chapter has one number. */
+const CHAPTERS: Record<string, [string, string]> = {
+  about: ["01", "About"],
+  experience: ["02", "Experience"],
+  competitions: ["03", "Competitions"],
+  projects: ["04", "Projects"],
+  community: ["05", "Community"],
+  testimonials: ["06", "Testimonials"],
+  contact: ["07", "Contact"],
+};
+
 /* The About section's index: everything on the page, counted from the data. */
 const INDEX = [
   { id: "experience", n: experiences.length, label: "internships" },
@@ -125,10 +184,6 @@ const INDEX = [
   { id: "community", n: events.length + volunteerProjects.length + leadershipRoles.length, label: "community stories" },
   { id: "testimonials", n: testimonials.length, label: "testimonials" },
 ];
-
-/* "Graduating mid-2027. Open to …" → just the "Open to …" part, since the
-   line above it already says when he graduates. */
-const OPEN_TO = splitSentences(profile.availability).slice(1).join(" ") || profile.availability;
 
 /* Sections that tint the page background as you move through them. */
 const ZONES = [...NAV.map(([, id]) => id), "testimonials"];
@@ -199,11 +254,11 @@ export default function Portfolio() {
   useEvidenceHighlight();
   const activeSection = useActiveSection();
   const [menu, setMenu] = useState(false);
-  const [showResume, setShowResume] = useState(false);
-  const resumeModalRef = useFocusTrap<HTMLDivElement>(showResume);
-  const reduce = useMediaQuery("(prefers-reduced-motion: reduce)");
-  const isMac = typeof navigator !== "undefined" && /Mac|iPhone|iPad/.test(navigator.platform);
+  /* Read after hydration so the server and the first client render agree. */
+  const [isMac, setIsMac] = useState(false);
+  useEffect(() => setIsMac(/Mac|iPhone|iPad/.test(navigator.platform)), []);
   const navIndex = NAV.findIndex(([, id]) => id === (activeSection === "testimonials" ? "community" : activeSection));
+  const chapter = CHAPTERS[activeSection];
 
   /* Scroll-progress bar: write scroll fraction into a CSS var */
   useEffect(() => {
@@ -220,21 +275,6 @@ export default function Portfolio() {
       window.removeEventListener("resize", onScroll);
     };
   }, []);
-
-  /* Close the resume modal on Escape, and lock body scroll while open */
-  useEffect(() => {
-    if (!showResume) return;
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setShowResume(false);
-    };
-    document.addEventListener("keydown", onKey);
-    const prev = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-    return () => {
-      document.removeEventListener("keydown", onKey);
-      document.body.style.overflow = prev;
-    };
-  }, [showResume]);
 
   /* ======================= RENDER ======================= */
   return (
@@ -262,10 +302,10 @@ export default function Portfolio() {
           ))}
         </div>
         <div className="al-nav-end">
-          <span className={"al-nav-count" + (navIndex >= 0 ? " is-on" : "")} aria-hidden="true">
-            {navIndex >= 0 && (
+          <span className={"al-nav-count" + (chapter ? " is-on" : "")} aria-hidden="true">
+            {chapter && (
               <>
-                <b>{String(navIndex + 1).padStart(2, "0")}</b> / {NAV[navIndex][0]}
+                <b>{chapter[0]}</b> / {chapter[1]}
               </>
             )}
           </span>
@@ -281,7 +321,7 @@ export default function Portfolio() {
       </nav>
 
       <main>
-        <Hero onResume={() => { trackAction("resume_open"); setShowResume(true); }} />
+        <Hero />
 
         {/* ABOUT */}
         <section className="al-section" id="about">
@@ -294,7 +334,9 @@ export default function Portfolio() {
                 ))}
                 <dl className="al-facts">
                   <div><dt>Studying</dt><dd>{profile.education}</dd></div>
-                  <div><dt>Open to</dt><dd>{OPEN_TO}</dd></div>
+                  <div><dt>Based in</dt><dd>{profile.location}</dd></div>
+                  <div><dt>Looking for</dt><dd>{profile.targetRoles}</dd></div>
+                  <div><dt>Available</dt><dd>Graduating Jun 2027 · Available Jul 2027</dd></div>
                 </dl>
               </div>
               <div className="al-rv">
@@ -315,7 +357,7 @@ export default function Portfolio() {
             <nav className="al-index al-rv" aria-label="What's on this page">
               {INDEX.map((x) => (
                 <a className="al-index-item" href={"#" + x.id} key={x.id}>
-                  <CountUp value={String(x.n)} reduce={reduce} />
+                  <CountUp value={String(x.n)} />
                   <span>{x.label}</span>
                   <i aria-hidden="true">→</i>
                 </a>
@@ -333,73 +375,54 @@ export default function Portfolio() {
         {/* CONTACT: the page goes quiet and loops back to the headline */}
         <section className="al-finale" id="contact">
           <div className="al-wrap">
-            <p className="al-finale-kicker al-rv">You've reached the end. I haven't.</p>
+            <p className="al-finale-kicker al-rv">07 · Contact</p>
             <h2 className="al-rv">
               Let's build something that <span className="al-grad-text">survives real users.</span>
             </h2>
             <p className="al-finale-text al-rv">
-              {profile.availability} If you're building production AI systems and need someone who ships, reach out.
+              {profile.availability} If you're building production AI products and need someone who ships, reach out.
+            </p>
+            <p className="al-finale-email al-rv">
+              <Mail size={16} strokeWidth={2.25} aria-hidden="true" />
+              <a href={"mailto:" + profile.email}>{profile.email}</a>
             </p>
             <div className="al-cta-row al-rv">
               <a className="al-btn al-btn-light" href={"mailto:" + profile.email}>Email me →</a>
-              <a className="al-link" href={profile.github} target="_blank" rel="noreferrer">GitHub</a>
-              <a className="al-link" href={profile.linkedin} target="_blank" rel="noreferrer">LinkedIn</a>
+            </div>
+            <div className="al-social al-rv">
+              <a href={profile.linkedin} target="_blank" rel="noreferrer" aria-label="LinkedIn profile (opens in a new tab)">
+                <Linkedin size={18} strokeWidth={2} aria-hidden="true" /> LinkedIn
+              </a>
+              <a href={profile.github} target="_blank" rel="noreferrer" aria-label="GitHub profile (opens in a new tab)">
+                <Github size={18} strokeWidth={2} aria-hidden="true" /> GitHub
+              </a>
+              <span><MapPin size={18} strokeWidth={2} aria-hidden="true" /> {profile.location}</span>
             </div>
           </div>
         </section>
 
-        {/* RESUME ACCESS MODAL */}
-        {showResume && (
-          <>
-            <div className="al-modal-overlay" onClick={() => setShowResume(false)} />
-            <div className="al-modal" role="dialog" aria-modal="true" aria-labelledby="al-resume-title" ref={resumeModalRef}>
-              <button className="al-modal-close" aria-label="Close" onClick={() => setShowResume(false)}>×</button>
-              <div className="al-modal-eyebrow">🔒 Resume access</div>
-              <h3 id="al-resume-title">Let's connect first</h3>
-              <p>
-                I share my resume by request. Drop me an email or a LinkedIn message and I'll
-                send it right over. Both buttons below open with a message already drafted for you.
-              </p>
-              <div className="al-modal-actions">
-                <a
-                  className="al-btn"
-                  href="mailto:lintangbernardino@gmail.com?subject=Resume%20Request&body=Hi%20Bernardino%2C%0A%0AI%20came%20across%20your%20portfolio%20and%20would%20like%20to%20request%20a%20copy%20of%20your%20resume.%0A%0AThank%20you!"
-                >
-                  ✉️ Email me
-                </a>
-                <a
-                  className="al-btn-outline"
-                  href="https://www.linkedin.com/messaging/compose/?recipient=bernardino-lintang&subject=Resume%20Request&body=Hi%20Bernardino%2C%0A%0AI%20came%20across%20your%20portfolio%20and%20would%20like%20to%20request%20a%20copy%20of%20your%20resume.%0A%0AThank%20you!"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                >
-                  Message on LinkedIn
-                </a>
-              </div>
-            </div>
-          </>
-        )}
-
-        {/* Always-there next step: once you're past the opening screen, Resume and
-            Email stay one tap away. Hidden at the very top (the hero has both)
+        {/* Always-there next step: once you're past the opening screen, Email
+            stays one tap away. Hidden at the very top (the hero has both)
             and at Contact (the buttons are right there). */}
         <div
-          className={"al-quick" + (activeSection && activeSection !== "contact" && !showResume ? " is-on" : "")}
+          className={"al-quick" + (activeSection && activeSection !== "contact" ? " is-on" : "")}
           role="group"
           aria-label="Get in touch"
         >
-          <button type="button" onClick={() => { trackAction("resume_open"); setShowResume(true); }}>Resume</button>
-          <a href={"mailto:" + profile.email}><span>Email<span className="al-quick-long">{"\u00a0"}me</span></span></a>
+          <a href={"mailto:" + profile.email}><span>Email me for my resume</span></a>
         </div>
 
-        {/* PORTFOLIO ASSISTANT + SEARCH */}
-        <PortfolioChat />
-        <CommandPalette />
+        {/* PORTFOLIO ASSISTANT + SEARCH: loaded after first paint */}
+        <LazyTools />
       </main>
 
       <footer className="al-footer">
-        <span>© {new Date().getFullYear()} Bernardino Lintang</span>
-        <VisitorCounter />
+        <span suppressHydrationWarning>© {new Date().getFullYear()} Bernardino Lintang · NUS Data Science &amp; Analytics '27 · {profile.location}</span>
+        <span className="al-footer-links">
+          <a href={"mailto:" + profile.email}>{profile.email}</a>
+          <a href={profile.linkedin} target="_blank" rel="noreferrer">LinkedIn</a>
+          <a href={profile.github} target="_blank" rel="noreferrer">GitHub</a>
+        </span>
         <a href="#top" onClick={toTop}>Back to top ↑</a>
       </footer>
     </div>

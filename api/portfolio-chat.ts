@@ -1,4 +1,4 @@
-/* Vercel serverless function for the "Ask about Bernard" assistant.
+/* Vercel serverless function for the "Ask about Bernardino" assistant.
    Requires GROQ_API_KEY (and optionally GROQ_MODEL) in the Vercel
    project environment variables. */
 

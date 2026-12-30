@@ -2,9 +2,9 @@
 
 [![Deployed on Vercel](https://img.shields.io/badge/Deployed%20on-Vercel-000000?style=for-the-badge&logo=vercel&logoColor=white)](https://bernardino-lintang-website.vercel.app/)
 
-Personal portfolio website for **Bernardino Lintang**, a Data Science & Analytics student at the National University of Singapore (NUS) specialising in AI engineering, GenAI systems, and data infrastructure.
+Personal portfolio website for **Bernardino Lintang**, a final-year BSc (Hons) Data Science & Analytics student at the National University of Singapore (NUS) and AI/data product builder, graduating Jun 2027 and available from Jul 2027 for AI product, product analytics and applied AI roles.
 
-**Live:** [bernardino-lintang-website.vercel.app](https://bernardino-lintang-website.vercel.app/)
+**Live:** [bernardinolintang.com](https://bernardinolintang.com/)
 
 ---
 
@@ -12,27 +12,27 @@ Personal portfolio website for **Bernardino Lintang**, a Data Science & Analytic
 
 | Section | Description |
 |---|---|
-| **Hero** | Introduction with quick links to resume, GitHub, and LinkedIn |
+| **Hero** | Identity, location, target roles, and a visible email address, LinkedIn and GitHub |
 | **About** | Background, key statistics (internships, projects, competitions), and skills overview |
 | **Work Experience** | Timeline of internships across fintech, government, and enterprise |
 | **Competitions** | Datathons, hackathons, and case challenges with results and tech stacks |
 | **Projects** | Machine learning, data visualisation, and full-stack projects |
 | **Events & Community** | Workshops, office tours, club activities, and creative portfolio |
-| **Testimonials** | Recommendations and endorsements from colleagues and supervisors |
-| **Contact** | Email, LinkedIn, and GitHub links |
+| **Testimonials** | Recommendations from managers and supervisors (character references from NS and JC sit under Community) |
+| **Contact** | Visible email address, LinkedIn and GitHub (resume on request by email) |
 
 ---
 
 ## Features
 
-- Light / dark mode toggle
+- Prerendered at build time (`scripts/prerender.mjs`), so crawlers, link previews and first paint get the real page
 - Smooth scroll navigation with active section highlighting
 - Responsive layout with hamburger menu on smaller screens
 - Scroll-triggered reveal animations (Framer Motion)
 - Interactive filter tags for events
 - Expandable cards with "Show more / Show less" for long content
 - Testimonials carousel with auto-play and keyboard navigation
-- Resume access modal with email / LinkedIn CTA
+- No public resume: visitors are asked to email for it
 
 ---
 

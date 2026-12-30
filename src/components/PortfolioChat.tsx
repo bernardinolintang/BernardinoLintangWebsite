@@ -36,34 +36,34 @@ const MODES: { id: RecruiterMode; label: string }[] = [
 
 const SUGGESTED_QUESTIONS: Record<RecruiterMode, string[]> = {
   "ai-product": [
-    "What is Bernard's strongest AI project?",
+    "What is Bernardino's strongest AI project?",
     "Show evidence of product thinking",
-    "How has Bernard worked with real users?",
-    "Summarise Bernard for a recruiter",
+    "How has Bernardino worked with real users?",
+    "Summarise Bernardino for a recruiter",
   ],
   "data-science": [
-    "What machine learning has Bernard done?",
+    "What machine learning has Bernardino done?",
     "Tell me about his fraud detection work",
-    "What competitions has Bernard won?",
-    "Summarise Bernard for a recruiter",
+    "What competitions has Bernardino won?",
+    "Summarise Bernardino for a recruiter",
   ],
   "analytics": [
-    "Does Bernard have SQL and analytics experience?",
+    "Does Bernardino have SQL and analytics experience?",
     "Has he built dashboards or done A/B testing?",
     "What's his strongest measurable achievement?",
-    "Summarise Bernard for a recruiter",
+    "Summarise Bernardino for a recruiter",
   ],
   "engineering": [
-    "Has Bernard deployed anything to production?",
+    "Has Bernardino deployed anything to production?",
     "What data pipelines has he built?",
     "What's his tech stack?",
-    "Summarise Bernard for a recruiter",
+    "Summarise Bernardino for a recruiter",
   ],
   "everything": [
-    "What is Bernard's strongest AI project?",
+    "What is Bernardino's strongest AI project?",
     "Show evidence of product thinking",
-    "Does Bernard have SQL experience?",
-    "Summarise Bernard for a recruiter",
+    "Does Bernardino have SQL experience?",
+    "Summarise Bernardino for a recruiter",
   ],
 };
 
@@ -364,7 +364,7 @@ export function PortfolioChat() {
     if (topSource) {
       // "BlazeReport: SCDF × Dell…" → "BlazeReport"
       const shortName = topSource.title.split(/[:(]/)[0].replace(/^Testimonial · /, "").trim();
-      const probe = `What was Bernard's role in ${shortName}?`;
+      const probe = `What was Bernardino's role in ${shortName}?`;
       if (!asked.has(probe.toLowerCase())) followUps.push(probe);
     }
 
@@ -379,7 +379,7 @@ export function PortfolioChat() {
     <>
       {!isOpen && (
         <button type="button" className="alc-fab" onClick={openChat} aria-label="Open portfolio assistant">
-          ✦ Ask about Bernard
+          ✦ Ask about Bernardino
         </button>
       )}
 
@@ -387,7 +387,7 @@ export function PortfolioChat() {
         <section className="alc-panel" role="dialog" aria-label="Portfolio assistant">
           <header className="alc-head">
             <div>
-              <h2>Ask about Bernard</h2>
+              <h2>Ask about Bernardino</h2>
               <p>Grounded in his portfolio · answers link to evidence</p>
             </div>
             <button type="button" className="alc-close" onClick={() => setIsOpen(false)} aria-label="Close portfolio assistant">
@@ -517,7 +517,7 @@ export function PortfolioChat() {
                           <span className="alc-feedback-thanks">
                             {message.feedback === "up"
                               ? "Thanks, glad that helped."
-                              : "Thanks, noted. This helps Bernard improve his portfolio."}
+                              : "Thanks, noted. This helps Bernardino improve his portfolio."}
                           </span>
                         ) : (
                           <>
@@ -564,7 +564,7 @@ export function PortfolioChat() {
                   </div>
                 )}
 
-                {isLoading && <p className="alc-loading">Searching Bernard's portfolio…</p>}
+                {isLoading && <p className="alc-loading">Searching Bernardino's portfolio…</p>}
               </div>
 
               <form onSubmit={handleSubmit} className="alc-input-row">
@@ -576,7 +576,7 @@ export function PortfolioChat() {
                   onChange={(event) => setQuestion(event.target.value)}
                   placeholder="Ask about projects, skills, experience…"
                   maxLength={500}
-                  aria-label="Ask a question about Bernard"
+                  aria-label="Ask a question about Bernardino"
                 />
                 <button type="submit" disabled={isLoading || !question.trim()}>
                   Send

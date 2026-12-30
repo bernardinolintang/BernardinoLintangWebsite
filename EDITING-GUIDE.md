@@ -17,9 +17,10 @@ It contains plain lists (arrays) of your content:
 - `events` — community / club roles
 - `testimonials` — recommendation quotes
 - `skills` — the skill tags in the About section
-- `profile` — your name, tagline, availability, and contact links
+- `profile` — your name, tagline, location, availability and contact links
+- `characterReferences` — the Army and JC quotes shown under Community
 
-Editing this file updates the site **and** the "Ask about Bernard" chat
+Editing this file updates the site **and** the "Ask about Bernardino" chat
 assistant at the same time — the assistant reads its knowledge from here.
 
 Each entry is a block like this:
@@ -71,11 +72,17 @@ When you add a new entry, copy these from a neighbouring block too:
 - The big Community statement: `STATEMENT` at the top of
   `src/components/sections/Community.tsx`.
 - Contact heading: `src/components/Portfolio.tsx`, search for "Let's build".
-- The intro line, About paragraphs, "Studying" / "Open to" facts, stats, and
-  availability text come from the `profile` object in
+- The hero subline, About paragraphs, the "Studying" / "Looking for" facts, stats,
+  and availability text come from the `profile` object in
   `src/data/portfolioContent.ts`, so the page and the chat assistant stay in
-  sync. "Open to" shows everything after the first sentence of
-  `profile.availability`.
+  sync.
+- **Resume:** there is no public resume file on purpose; the site asks people to
+  email. Don't put a PDF in `public/` unless you want it downloadable by anyone.
+- **Links with nothing public:** a project or competition can carry a plain-text
+  `note` (e.g. "Private. Walkthrough on request.") instead of a link.
+- **Prerender:** `npm run build` also renders the page to static HTML. If you add
+  code that touches `window` or `document` while rendering, guard it (or do it in
+  a `useEffect`), or the build will fail.
 
 The numbers you see around the page (the About index, "5 internships" above
 each heading, the leaderboard's podium count) are counted from the data, so
@@ -172,7 +179,7 @@ live in `.env.local`, which is never committed to git.
 
 ---
 
-## 6. The "Ask about Bernard" chat assistant
+## 6. The "Ask about Bernardino" chat assistant
 
 - Its knowledge comes from `src/data/portfolioContent.ts` — edit your content
   there and the assistant automatically knows about it.

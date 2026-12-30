@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
 
 /* Height of the sticky nav. Pinned sections stick just underneath it. */
 export const NAV_H = 48;
@@ -9,18 +9,19 @@ export const NAV_H = 48;
 export const PIN_QUERY =
   "(min-width: 900px) and (min-height: 640px) and (prefers-reduced-motion: no-preference)";
 
+/* Reads a CSS media query. The server (and the prerendered HTML) always answers
+   "no", so the first paint is the plain mobile-first layout and hydration matches;
+   the browser's real answer lands straight after hydration. */
 export function useMediaQuery(query: string) {
-  const [matches, setMatches] = useState(
-    () => typeof window !== "undefined" && window.matchMedia(query).matches,
+  const subscribe = useCallback(
+    (onChange: () => void) => {
+      const mql = window.matchMedia(query);
+      mql.addEventListener("change", onChange);
+      return () => mql.removeEventListener("change", onChange);
+    },
+    [query],
   );
-  useEffect(() => {
-    const mql = window.matchMedia(query);
-    const onChange = () => setMatches(mql.matches);
-    onChange();
-    mql.addEventListener("change", onChange);
-    return () => mql.removeEventListener("change", onChange);
-  }, [query]);
-  return matches;
+  return useSyncExternalStore(subscribe, () => window.matchMedia(query).matches, () => false);
 }
 
 export const clamp = (v: number, lo = 0, hi = 1) => Math.min(hi, Math.max(lo, v));
@@ -97,6 +98,19 @@ export function jumpTo(id: string) {
   el.scrollIntoView({ behavior: calm ? "instant" : "smooth", block: "start" });
   if (window.location.hash.slice(1) !== id) history.replaceState(null, "", "#" + id);
   window.dispatchEvent(new HashChangeEvent("hashchange"));
+}
+
+/* The assistant and the search palette load after first paint (they pull in a
+   PDF library and the search index). If someone reaches for them before they are
+   mounted, the request waits here and Portfolio replays it once they are. */
+let pending: CustomEvent | null = null;
+export function takePendingRequest() {
+  const p = pending;
+  pending = null;
+  return p;
+}
+export function holdRequest(e: Event) {
+  pending = e as CustomEvent;
 }
 
 /* Open the command palette (instant search), optionally pre-filled. */

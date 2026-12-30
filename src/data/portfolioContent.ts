@@ -1,6 +1,6 @@
 /* ==========================================================================
    SINGLE SOURCE OF TRUTH for portfolio content.
-   Portfolio.tsx renders this data, and the "Ask about Bernard" chatbot
+   Portfolio.tsx renders this data, and the "Ask about Bernardino" chatbot
    answers from it — edit here and both stay in sync automatically.
    ========================================================================== */
 
@@ -9,6 +9,8 @@ export type CompetitionCard = {
   image?: string; images?: string[]; imagePositions?: string[];
   subtitle?: string; pmTags?: string[]; angle?: string; liveDemo?: string;
   article?: string; articleLabel?: string;
+  /* Plain-text label for a card with no public demo, e.g. "Demo and deck on request". */
+  note?: string;
   imgPos?: string;
   /* Title of a project in `projects`. When set, "Read more" opens that project's
      full write-up (with this result as the badge) instead of this card's own text. */
@@ -44,6 +46,8 @@ export type Project = {
   title: string; date: string; description: string; tags: string[]; image?: string; images?: string[];
   imagePositions?: string[]; imageFit?: "contain";
   liveDemo?: string; github?: string; problem?: string; productDecision?: string; pmTags?: string[];
+  /* Plain-text label shown instead of a link, e.g. "Private — walkthrough on request". */
+  note?: string;
   /* Optional short line for the project card. Falls back to productDecision. */
   blurb?: string;
   /* Optional one-line tagline shown under the title on the card. */
@@ -112,23 +116,37 @@ export const profile = {
   name: "Bernardino Lintang",
   headline: "AI Product Builder",
   tagline: "I build AI products that survive real users.",
+  location: "Singapore",
+  /* Hero subline. */
   intro:
-    "I turn messy workflows into tested, deployable AI products, from product strategy and UX through to data and engineering.",
+    "Final-year NUS BSc (Hons) Data Science & Analytics student and AI/data product builder — five internships across IBM Consulting, HTX, CPF Board, Crayon Data and Superbank. Seeking Jul 2027 graduate roles in AI product, product analytics and applied AI.",
   about: [
-    "I build production AI systems, from LLM-powered ingestion pipelines that replace manual workflows to RAG architectures serving policy-aligned responses at scale.",
-    "My work sits at the intersection of applied ML, data engineering, and GenAI product development. I treat every model as a constrained tool that needs schema enforcement, evaluation, and failure modes designed before the first line of inference code.",
+    "I'm a final-year BSc (Hons) Data Science & Analytics student at NUS and an AI/data product builder. I've done five internships across IBM Consulting, HTX, CPF Board, Crayon Data and Superbank, working from requirements and product decisions through to data pipelines and production GenAI.",
+    "I treat every model as a constrained tool that needs schema enforcement, evaluation, and failure modes designed before the first line of inference code. That is how I've shipped LLM ingestion pipelines that replace manual workflows and RAG systems that give policy-aligned answers.",
   ],
+  /* Confirmed by Bernardino: a four-year Honours degree. No classification is stated, on purpose. */
+  degree: "Bachelor of Science (Honours) in Data Science & Analytics, National University of Singapore (NUS)",
+  studyPeriod: "Aug 2023 – Jun 2027",
   education:
-    "Undergraduate at the National University of Singapore (NUS), graduating mid-2027.",
+    "BSc (Hons) Data Science & Analytics (four-year Honours degree), National University of Singapore (NUS) · Aug 2023 – Jun 2027.",
+  targetRoles:
+    "Associate / Graduate / AI Product Manager, Product Analyst / Builder, and Applied AI / AI Solutions Engineer roles in tech, finance, e-commerce and venture building.",
   availability:
-    "Graduating mid-2027. Open to AI, ML, and Data Engineering internships now and graduate roles for 2027.",
+    "Graduating Jun 2027 · Available Jul 2027 for Associate/Graduate/AI Product Manager, Product Analyst/Builder and Applied AI roles in tech, finance, e-commerce and venture building.",
   email: "lintangbernardino@gmail.com",
   github: "https://github.com/bernardinolintang",
   linkedin: "https://www.linkedin.com/in/bernardino-lintang",
+  /* No public resume on purpose: people are asked to email for it. */
   stats: [
-    { value: "1st / 76", label: "NUS Datathon 2026" },
+    /* Confirmed: 1st of 86 teams (the site used to say 76). */
+    { value: "1st / 86", label: "NUS Datathon 2026" },
     { value: "2nd / 87", label: "SCDF × Dell Challenge" },
-    { value: "4+", label: "AI products shipped" },
+    /* Replaces "4+ AI products shipped", which could not be backed with a list.
+       7 = the unique live demos on this site that were opened and checked on 30 Dec 2026
+       (IntelliCompany AI, SmartLogParser, BTO Lens, PathwaySG, COE Compass, CoverCraft, Eksplorasi).
+       Update it if a demo is added, removed or goes offline. */
+    { value: "7", label: "Live demos you can open" },
+    /* Confirmed: the Crayon Data figure, already public (also in the NUS feature). */
     { value: "70%+", label: "Manual workflow reduced" },
   ],
 };
@@ -145,39 +163,42 @@ export const experiences: Experience[] = [
     lanes: ["data", "ai", "product"],
     period: "Sep 2026 to Dec 2026 · Singapore",
     logo: "/ibm-logo.png",
+    /* TODO(confirm with Bernardino): the brief asks for 2-3 QUANTIFIED outcomes for IBM, but the only numbers in
+       the old copy (service/consumer counts, scenario/run counts) are employer-internal and are held back until
+       cleared. Add real outcome metrics here (e.g. hours saved, accuracy, adoption) once confirmed. Nothing below
+       is invented. */
     bullets: [
-      "Meeting intelligence app: turns live, uploaded or pasted meetings into business requirements, user stories, acceptance criteria, decisions, action items and risks, built on IBM watsonx and MERaLiON.",
-      "Code knowledge graph for AI agents: maps dependencies across 6 Java microservices and 30 frontend consumers in Neo4j and serves them to agents through MCP, tested with a 50-scenario, 100-run evaluation with and without the graph.",
-      "Business analysis: gathering requirements with business and technical stakeholders, and turning unclear problems into user stories, acceptance criteria and priorities.",
+      "Delivered two AI proofs of concept in four months. The first, a meeting-intelligence app on IBM watsonx and MERaLiON, turned live, uploaded or pasted meetings into business requirements, user stories, acceptance criteria, decisions, action items and risks.",
+      "The second, a code knowledge graph, mapped service and API dependencies for AI coding agents through MCP, with an evaluation comparing agent performance with and without the graph.",
+      "Worked with business and technical stakeholders to turn unclear problems into requirements, user stories, acceptance criteria and priorities.",
     ],
-    angle: "Start from the business problem, map the technical dependencies, then decide how to measure whether the solution works.",
+    angle: "Started from the business problem, mapped the technical dependencies, then decided how to measure whether the solution worked.",
     tags: ["IBM watsonx", "Neo4j", "MCP", "LLM Evaluation", "Requirements", "Stakeholder Engagement"],
     story: [
       {
         heading: "AI-powered meeting intelligence platform",
-        body: "Important information gets scattered across meeting discussions, which makes it hard to track decisions, set ownership, and turn conversations into development tasks. I designed and built workflows that help Business Analysts organise discussions into structured outputs for requirements documentation and stakeholder follow-up. Built with IBM watsonx, MERaLiON, IBM Cloudant and IBM Code Engine.",
+        body: "Important information gets scattered across meeting discussions, which makes it hard to track decisions, set ownership, and turn conversations into development tasks. I designed and built workflows that helped Business Analysts organise discussions into structured outputs for requirements documentation and stakeholder follow-up. Built with IBM watsonx, MERaLiON, IBM Cloudant and IBM Code Engine.",
       },
       {
         heading: "Enterprise AI code intelligence and knowledge graph",
-        body: "A small code change in enterprise software can affect backend services, frontend API calls, asynchronous Kafka messages and database interactions. This proof of concept combines deterministic source-code parsing, a Neo4j knowledge graph and the Model Context Protocol (MCP) so AI coding agents can see those dependencies and assess change impact.",
+        body: "A small code change in enterprise software can affect backend services, frontend API calls, asynchronous messages and database interactions. This proof of concept combined deterministic source-code parsing, a Neo4j knowledge graph and the Model Context Protocol (MCP) so AI coding agents could see those dependencies and assess change impact.",
         points: [
-          "Analysed an environment of about 6 Java microservices and 30 frontend consumers",
           "Extracted methods, classes, API relationships and service dependencies with Tree-sitter and Java parsing",
           "Built Neo4j graph representations for dependency tracing and change-impact analysis",
           "Traced HTTP and Kafka communication paths between services",
           "Automated indexing with GitHub Actions for repeatable code analysis",
-          "Compared Neo4j, CodeGraph, Graphify and GraphRAG for enterprise code understanding",
-          "Designed a 50-scenario evaluation comparing agents with and without graph-based MCP access across 100 planned runs, measuring accuracy, execution time, token use, tool use and failure patterns",
+          "Compared graph-based approaches for enterprise code understanding",
+          "Designed an evaluation comparing agents with and without graph-based MCP access, measuring accuracy, execution time, token use, tool use and failure patterns",
         ],
       },
       {
         heading: "Business analysis and solution design",
         points: [
-          "Gathering and clarifying requirements with business and technical stakeholders",
-          "Analysing existing processes to find inefficiencies and opportunities",
-          "Turning ambiguous problems into structured requirements, user stories, acceptance criteria and priorities",
-          "Supporting technical research, solution comparisons, documentation and cross-functional discussions",
-          "Weighing system dependencies, feasibility, maintainability and risk when evaluating solutions",
+          "Gathered and clarified requirements with business and technical stakeholders",
+          "Analysed existing processes to find inefficiencies and opportunities",
+          "Turned ambiguous problems into structured requirements, user stories, acceptance criteria and priorities",
+          "Supported technical research, solution comparisons, documentation and cross-functional discussions",
+          "Weighed system dependencies, feasibility, maintainability and risk when evaluating solutions",
         ],
       },
       {
@@ -196,8 +217,8 @@ export const experiences: Experience[] = [
     period: "May 2026 to Aug 2026 · Singapore",
     logo: "/htx-logo.png",
     bullets: [
-      "Built an enterprise RAG pipeline for NGINE/AIDATAPLATFORM, covering document/image ingestion, recursive chunking, embedding generation, Milvus vector retrieval, and reranking across text and image models.",
-      "Validated BGE-M3, MXBAI, Qwen3, SigLIP, and reranker services; identified gateway reliability, vector schema, MLflow integration, and re-ingestion blockers affecting retrieval quality.",
+      "Built an enterprise RAG pipeline for an internal AI data platform, covering document and image ingestion, chunking, embedding generation, Milvus vector retrieval, and reranking across text and image models.",
+      "Validated embedding, reranking and image-text model services against retrieval-quality requirements, and documented platform issues for the engineering team.",
     ],
     angle: "Translated data scientist and AI engineer needs into reliable pipelines they can build on, not just scripts.",
     tags: ["Python", "SQL", "IaC", "CI/CD", "Docker"],
@@ -212,11 +233,11 @@ export const experiences: Experience[] = [
     period: "Jan 2026 to May 2026 · Singapore",
     logo: "/cpf-logo.png",
     bullets: [
-      "Designed and deployed LLM-assisted workflows that improved response quality, consistency, and operational efficiency across the CPF Contact Centre.",
-      "Built and optimised RAG pipelines integrated with CPF's internal knowledge bases, applying prompt engineering and evaluation techniques to ensure policy-aligned, accurate responses.",
+      "Designed and deployed LLM-assisted workflows that improved response quality, consistency, and operational efficiency for a public-sector service team.",
+      "Built and optimised retrieval-augmented generation (RAG) pipelines, applying prompt engineering and evaluation techniques to keep responses policy-aligned and accurate.",
       "Established evaluation frameworks to measure model accuracy, retrieval precision, and alignment with business requirements.",
     ],
-    angle: "Designed LLM workflows around what contact centre agents actually struggle with, balancing accuracy, trust, and policy alignment.",
+    angle: "Designed LLM workflows around what service agents actually struggle with, balancing accuracy, trust, and policy alignment.",
     tags: ["Python", "FastAPI", "OpenAI", "RAG", "Next.js", "PostgreSQL", "MongoDB"],
   },
   {
@@ -276,6 +297,8 @@ export const competitions: CompetitionCard[] = [
     badge: "1st Runner-Up · 87 teams",
     date: "Jul 2026",
     subtitle: "AI fire investigation reporting system for SCDF officers.",
+    /* TODO(Bernardino): no public demo, video or deck link yet. Add liveDemo / article here when you have one and delete this note. */
+    note: "No public demo yet. Demo video and deck available on request.",
     description:
       "Built with Team Komodo Tech, BlazeReport helps officers turn voice notes, witness statements, scene photos, floor plans, and supporting documents into a structured fire investigation report. MERaLiON handles multilingual transcription (including Cantonese in the live demo), an LLM drafts the structured report, and fire pattern analysis runs on cluster, deployed on OpenShift.",
     tags: ["MERaLiON", "LLM", "OpenShift", "Agentic AI", "Speech-to-Text"],
@@ -321,21 +344,25 @@ export const competitions: CompetitionCard[] = [
     },
   },
   {
-    title: "NUS Datathon 2026: Company Intelligence & AI Analytics",
-    short: "Company Intelligence",
+    /* One name everywhere: "IntelliCompany AI" is what the live demo calls itself. */
+    title: "NUS Datathon 2026: IntelliCompany AI",
+    short: "IntelliCompany AI",
     event: "NUS Datathon 2026",
     place: "1st",
-    field: "76 teams",
+    /* Confirmed: 86 teams (the site used to say 76). */
+    field: "86 teams",
     rank: 1,
-    badge: "1st Place · 76 teams",
+    badge: "1st Place · 86 teams",
     date: "Feb 2026",
     subtitle: "Company intelligence that turns raw firmographic data into decisions.",
     description:
-      "Problem: Corporate benchmarking platforms rely on static industry codes and global averages, making it difficult to contextualise firm performance or detect early operational risk.\n\nApproach: Built an end-to-end company intelligence system using feature engineering and mixed-type clustering (K-Prototypes) to segment 8,559 companies across 3 countries. Engineered 20+ operational and IT-related features and validated cluster quality using silhouette score, PCA, and statistical profiling. Developed a constrained AI Analyst using Llama 3.3 70B (Groq) with retrieval-augmented prompting and strict guardrails for grounded, non-hallucinatory explanations through a React + FastAPI dashboard.\n\nResult: 1st of 76 teams. Interpretable, data-grounded benchmarking that turns raw firmographic data into defensible strategic insight.",
+      "Problem: Corporate benchmarking platforms rely on static industry codes and global averages, making it difficult to contextualise firm performance or detect early operational risk.\n\nApproach: Built IntelliCompany AI, an end-to-end company intelligence system using feature engineering and mixed-type clustering (K-Prototypes) to segment 8,559 companies across 3 countries. Engineered 20+ operational and IT-related features and validated cluster quality using silhouette score, PCA, and statistical profiling. Developed a constrained AI Analyst using Llama 3.3 70B (Groq) with retrieval-augmented prompting and strict guardrails for grounded, non-hallucinatory explanations through a React + FastAPI dashboard.\n\nResult: 1st of 86 teams. Interpretable, data-grounded benchmarking that turns raw firmographic data into defensible strategic insight.",
     tags: ["K-Prototypes", "Llama 3.3 70B", "scikit-learn", "PCA", "FastAPI", "React", "Docker"],
     pmTags: ["Product Strategy", "AI Evaluation", "Data Modelling", "Decision Support"],
     image: "/nus-datathon-2026.jpg",
     liveDemo: "https://nus-datathon-2026.vercel.app/",
+    /* The real competition data (8,559 companies) is sensitive, so the public demo runs on a 1,495-company sample. */
+    note: "The live demo runs on a 1,495-company sample, because the real competition data (8,559 companies) is confidential.",
     caseStudy: {
       problem:
         "Analysts benchmark firms against static industry codes and global averages, which hides real operational differences and early risk signals.",
@@ -346,7 +373,7 @@ export const competitions: CompetitionCard[] = [
       aiWorkflow:
         "Mixed-type clustering to segment 8,559 companies, validated with silhouette score, PCA, and statistical profiling; a guarded Llama 3.3 70B layer for grounded, non-hallucinatory narratives.",
       impact:
-        "1st of 76 teams. Interpretable, data-grounded benchmarking that turns firmographic data into strategy people can defend.",
+        "1st of 86 teams. Interpretable, data-grounded benchmarking that turns firmographic data into strategy people can defend.",
       learned:
         "For decision-support AI, interpretability is the product. Users trust an answer they can trace back to the data.",
     },
@@ -456,6 +483,8 @@ export const competitions: CompetitionCard[] = [
       "Traded the lecture for reflex training. The win condition isn't remembering a statistic, it's reacting fast enough when the choice is three seconds long.",
     image: "/anti%20drug%20jam%202026%20group%20photo.jpg",
     liveDemo: "https://aistudio.google.com/apps/44f5eebf-cca3-4be3-8304-da5821187598?showPreview=true&showAssistant=true",
+    /* Checked 30 Dec 2026: this link redirects to a Google sign-in, so visitors need a Google account. */
+    note: "The demo opens in Google AI Studio and needs a Google sign-in.",
     caseStudy: {
       problem:
         "Youth tune out text-heavy anti-drug material, while real threats are disguised (etomidate vape pods, cannabis edibles, counterfeit study pills) and peer pressure plays out in seconds, not in a classroom.",
@@ -506,7 +535,8 @@ export const competitions: CompetitionCard[] = [
       "",
       "",
     ],
-    liveDemo: "https://careerlingo-mvp-web-1781622317264.chatand.build/",
+    /* Removed 30 Dec 2026: the hosted MVP (careerlingo-mvp-web-...chatand.build) returns Cloudflare error 522. Restore it here if it comes back. */
+    note: "The hosted MVP is offline. The LinkedIn article covers the build.",
     article: "https://www.linkedin.com/pulse/linkedin-career-trailblazer-camp-chatandbuild-helps-students-hxjuc",
     articleLabel: "LinkedIn article",
   },
@@ -515,12 +545,13 @@ export const competitions: CompetitionCard[] = [
     short: "Advisor Matching",
     event: "NUS Datathon 2025",
     place: "Top 5",
-    field: "40 teams",
+    /* Confirmed: 75 teams (the site used to say 40, which is the SDS Hackathon field). */
+    field: "75 teams",
     rank: 5,
-    badge: "Top 5 Finalists · 40 teams",
+    badge: "Top 5 Finalists · 75 teams",
     date: "Feb 2025",
     description:
-      "Problem: An insurance company's advisor-client matching was manual and suboptimal, leading to poor conversion and engagement.\n\nApproach: Built a hybrid recommendation model combining SVD-based collaborative filtering with content-based filtering (cosine similarity), trained on historical policy success rates, client profiles, and advisor expertise.\n\nResult: Top 5 Finalists of 40 teams. Measurable lift in match quality vs. baseline, improving personalisation and projected policy conversion.",
+      "Problem: An insurance company's advisor-client matching was manual and suboptimal, leading to poor conversion and engagement.\n\nApproach: Built a hybrid recommendation model combining SVD-based collaborative filtering with content-based filtering (cosine similarity), trained on historical policy success rates, client profiles, and advisor expertise.\n\nResult: Top 5 Finalists of 75 teams. Measurable lift in match quality vs. baseline, improving personalisation and projected policy conversion.",
     tags: ["scikit-learn", "SVD", "Collaborative Filtering", "Cosine Similarity"],
     angle: "Framed around a business outcome where better advisor client fit drives conversion, not just a higher model score.",
     image: "/nus-datathon.jpg",
@@ -611,6 +642,25 @@ export const projects: Project[] = [
     pmTags: ["Privacy by Design", "Fit & Trust", "Human in the Loop"],
     images: ["/thumb-wardrobe360.png", "/wardrobe%20360%20cover%20page.png", "/wardrobe360-wardrobe.jpg"],
     imagePositions: ["center center", "center 30%", "center top"],
+    /* TODO(Bernardino): add liveDemo / github when you want it public, then delete this note. */
+    note: "Private. Walkthrough on request.",
+  },
+  {
+    title: "Orbit: AI Photography Director",
+    kind: "self",
+    lanes: ["ai", "product"],
+    /* TODO(Bernardino): date, screenshots and any demo/repo link not provided. Left blank on purpose, nothing was guessed.
+       thumb-orbit.svg is a typographic placeholder, swap it for a real screenshot. */
+    date: "Mobile app",
+    blurb:
+      "A mobile AI photography director that gives real-time composition guidance while you frame the shot, shaped by about 20 user interviews.",
+    description:
+      "Orbit is a mobile app that acts as an AI photography director, giving real-time composition guidance as you frame a shot. The product was shaped by about 20 user interviews. Built with Expo and React Native.",
+    tags: ["Expo", "React Native", "AI", "User Research"],
+    pmTags: ["User Interviews", "Real-time UX"],
+    images: ["/thumb-orbit.svg"],
+    imageFit: "contain",
+    note: "No public demo yet. Walkthrough on request.",
   },
   {
     title: "NutriSnap",
@@ -627,6 +677,9 @@ export const projects: Project[] = [
     pmTags: ["Health", "Fitness"],
     images: ["/thumb-nutrisnap.png", "/bitelog%20telegram.png", "/bitelog%20logo.jpg"],
     imageFit: "contain",
+    /* TODO(Bernardino): your GitHub has a public "Bite-Log" repo (github.com/bernardinolintang/Bite-Log, demo bite-log-tau.vercel.app)
+       with the same screenshots. If NutriSnap is that app, link it here instead of this note. */
+    note: "Private. Walkthrough on request.",
   },
   {
     title: "Anonymous Q&A Board",
@@ -641,6 +694,7 @@ export const projects: Project[] = [
     pmTags: ["Community", "Mentorship"],
     images: ["/thumb-qa-board.png", "/qa-board-screenshot.png"],
     imageFit: "contain",
+    note: "Private by design, to protect anonymity. Walkthrough on request.",
   },
   {
     title: "CoverCraft: AI Cover Letter Generator",
@@ -668,7 +722,10 @@ export const projects: Project[] = [
       "Made progress shareable and region based, turning a simple tracker into something motivating enough to keep using.",
     tags: ["React", "TypeScript", "Supabase", "Google Maps", "Cloudflare"],
     images: ["/thumb-af-tracker.png", "/AF Tracker Image.jpg"],
-    liveDemo: "https://af-journey-map.vercel.app/",
+    /* Removed 30 Dec 2026: the demo (af-journey-map.vercel.app) spins forever because its Supabase backend
+       (hizkojwfuuqltraollgl.supabase.co) no longer resolves in DNS. Restore/unpause the Supabase project, then re-add
+       liveDemo: "https://af-journey-map.vercel.app/" and delete the note. */
+    note: "The live demo is offline. Code is on GitHub.",
     github: "https://github.com/bernardinolintang/af-journey-map",
   },
   {
@@ -683,7 +740,7 @@ export const projects: Project[] = [
     tags: ["Next.js", "TypeScript", "Tailwind CSS", "Google Maps", "Leaflet"],
     images: ["/thumb-eksplorasi.png", "/eksplorasi-screenshot.png"],
     liveDemo: "https://eksplorasi.vercel.app/",
-    github: "https://github.com/bernardinolintang?tab=repositories",
+    github: "https://github.com/bernardinolintang/Eksplorasi",
   },
   {
     title: "COE Compass",
@@ -732,20 +789,6 @@ export const projects: Project[] = [
     image: "/IS460-machine-learning-presentation.jpg",
   },
   {
-    title: "Multi-Model Approach for DNA-Binding Protein Classification",
-    kind: "school",
-    lanes: ["ai", "data"],
-    date: "IT1244 · Aug to Nov 2024",
-    description:
-      "Built and benchmarked Logistic Regression, Naive Bayes, Random Forest, and CNN classifiers for DNA-binding protein prediction. Engineered features from k-mer frequencies, amino acid composition, and sequence embeddings; addressed class imbalance with weighted loss and hyperparameter tuning. The CNN outperformed all baselines on sequence-based feature capture.",
-    productDecision:
-      "Benchmarked simple baselines before deep models, so the added complexity of a CNN was justified by real gains.",
-    tags: ["scikit-learn", "TensorFlow", "CNN", "Bioinformatics"],
-    images: ["/it1244 group pic.jpg", "/it1244.png"],
-    imagePositions: ["center 46%", "center center"], // tall group photo: show the faces, laptop screen in the lower half of the crop
-    github: "https://github.com/bernardinolintang/IT1244-Project-DNA-Binding-Protein",
-  },
-  {
     title: "Academic Question Bank & Assessment Platform",
     kind: "school",
     lanes: ["data", "product"],
@@ -758,17 +801,6 @@ export const projects: Project[] = [
     tags: ["Flask", "PostgreSQL", "Streamlit", "pdfplumber", "AI Recommendations"],
     pmTags: ["Admin Workflow", "Search UX", "Education Tools"],
     image: "/dsa3101-group.jpg",
-  },
-  {
-    title: "Emotional Characteristics of Taylor Swift's Albums & Their Reception",
-    kind: "school",
-    lanes: ["data"],
-    date: "DSA2101 · Oct to Nov 2024",
-    description:
-      "Analysed Taylor Swift's full discography in R to quantify how emotional attributes (valence, key, mode) correlate with critical and fan reception. Built reproducible EDA pipelines on Metacritic scores and audio features, identifying statistically significant patterns between musical positivity and album performance, with publication-ready visualisations.",
-    tags: ["R", "Data Science", "Music Analysis", "Metacritic API"],
-    image: "/dsa2101.jpg",
-    github: "https://github.com/bernardinolintang/DSA2101-Taylor-Swift-Music-Analysis",
   },
 ];
 
@@ -857,8 +889,8 @@ export const volunteerProjects: VolunteerProject[] = [
       "Two-week Overseas Community Involvement Project with King Edward VII Hall. Helped construct classroom facilities at a rural school and ran daily lessons and activities for the children, alongside a community recycling outreach and a tie-dye workshop with local youth. Run in partnership with NUS, YEP, and Youth Corps Singapore, sponsored by Pilot and Xorex Press.",
     tags: ["OCIP", "Construction", "Teaching", "Community Service", "Laos"],
     images: [
-      "/project%20sabaidee%20at%20airport.jpeg",
       "/project%20sabaidee%20at%20school.jpeg",
+      "/project%20sabaidee%20at%20airport.jpeg",
       "/project%20sabaidee%20at%20recycling%20bin%20centre.jpeg",
       "/project%20sabaidee%20at%20tshirt%20dye%20workshop.jpeg",
       "/project%20sabaidee%20at%20laos%20monument.jpeg",
@@ -866,29 +898,20 @@ export const volunteerProjects: VolunteerProject[] = [
     ],
   },
   {
-    title: "Seas The Day: Beach Cleanup",
-    org: "Youth Corps Singapore",
-    date: "4 Jun 2023",
+    title: "Coney Island Beach Cleanups",
+    org: "Youth Corps Singapore · SG Beach Warriors",
+    date: "2023",
     location: "Coney Island, Singapore",
     description:
-      "Hosted the #SeasTheDay beach cleanup at Coney Island with Youth Corps Singapore's Sustainability Cluster, held in conjunction with World Environment Day. Rallied volunteers to clear litter and marine debris from the shoreline.",
-    tags: ["Youth Corps Singapore", "Event Hosting", "Environment"],
+      "Hosted the #SeasTheDay beach cleanup at Coney Island on 4 Jun 2023 with Youth Corps Singapore's Sustainability Cluster, held in conjunction with World Environment Day, rallying volunteers to clear litter and marine debris from the shoreline. I also joined SG Beach Warriors for another Coney Island cleanup. Cleaning up beaches is something I do in my free time, not just for organised events.",
+    tags: ["Youth Corps Singapore", "SG Beach Warriors", "Event Hosting", "Environment"],
     images: [
       "/seastheday%20beach%20cleanup.jpeg",
       "/seastheday%20beach%20cleanup%20with%20the%20leaders.jpeg",
       "/seastheday%20beach%20cleanup%20w%20pranav.jpeg",
+      "/beach%20cleanup%20with%20entt.jpg",
     ],
-  },
-  {
-    title: "Beach Cleanup with SG Beach Warriors",
-    org: "SG Beach Warriors",
-    date: "2023",
-    location: "Coney Island, Singapore",
-    description:
-      "Cleaning up beaches is something I do in my free time, not just for organised events. Joined SG Beach Warriors for a cleanup at Coney Island, clearing litter washed up along the shoreline.",
-    tags: ["SG Beach Warriors", "Beach Cleanup", "Environment"],
-    images: ["/beach%20cleanup%20with%20entt.jpg"],
-    imagePositions: ["center 34%"], // tall photo: keep the faces in frame when it's cropped to a banner
+    imagePositions: ["", "", "", "center 34%"], // last photo is tall: keep the faces in frame
   },
 ];
 
@@ -902,9 +925,9 @@ export const leadershipRoles: LeadershipRole[] = [
     date: "Oct 2025 – Aug 2026",
     location: "Singapore",
     bullets: [
-      "Lead ARC brand & communications: set creative direction and messaging; own Instagram & LinkedIn content calendar and copy.",
-      "Manage 3 Publicity Executives end-to-end (briefs, assignments, QA); ship reusable Canva/Figma templates, event comms packs and on-site signage.",
-      "Establish brand governance & reporting: ARC Branding Kit (colours, fonts, accessibility), file/hashtag standard.",
+      "Led ARC brand and communications: set creative direction and messaging, and owned the Instagram and LinkedIn content calendar and copy.",
+      "Managed 3 Publicity Executives end-to-end (briefs, assignments, QA) and shipped reusable Canva/Figma templates, event comms packs and on-site signage.",
+      "Established brand governance and reporting: an ARC Branding Kit (colours, fonts, accessibility) and a file/hashtag standard.",
     ],
     tags: ["Leadership", "Branding", "Content Strategy", "Team Management"],
     images: ["/arc%20pubs%20grp%20photo.jpg"],
@@ -916,11 +939,11 @@ export const leadershipRoles: LeadershipRole[] = [
     date: "Jul 2025 – Jul 2026 · 1 yr 1 mo",
     location: "Singapore · Hybrid",
     bullets: [
-      "Recruit Branding & Marketing associates with appropriate skill sets and the #TechForGood drive",
-      "Lead discussions within the B&M department and delegate tasks to associates for the various internal club events",
-      "Manage and oversee the execution of tasks assigned to associates",
-      "Ensure quality and appropriateness of material before release to the public",
-      "Liaise with other teams to understand and properly reflect their intended message",
+      "Recruited Branding & Marketing associates with the right skill sets and the #TechForGood drive",
+      "Led discussions within the B&M department and delegated tasks to associates for internal club events",
+      "Managed and oversaw the execution of tasks assigned to associates",
+      "Ensured quality and appropriateness of material before public release",
+      "Liaised with other teams to understand and properly reflect their intended message",
     ],
     tags: ["Leadership", "Branding", "Marketing", "Team Management"],
     images: ["/dg%20group%20photo.jpg"],
@@ -1013,6 +1036,13 @@ export const testimonials: Testimonial[] = [
     image: "/superbank-logo.webp",
     text: "Bernard has made great strides in technical skills, diving deeper into Python, SQL, and machine learning workflows. He's getting much better at connecting technical findings to business insights. His recent presentations have shown a clearer understanding of the 'why' behind the numbers, helping stakeholders see the business value of his work.",
   },
+];
+
+/* ---------- Character references ----------
+   Army 2021-23 and Catholic Junior College 2019-20. Shown under Community rather than in the work
+   testimonials, so they don't dilute the internship references. */
+
+export const characterReferences: Testimonial[] = [
   {
     name: "11C4I",
     title: "Army Reconnaissance Trooper · 2021–2023",

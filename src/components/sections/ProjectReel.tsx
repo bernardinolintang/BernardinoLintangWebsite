@@ -22,7 +22,7 @@ const pad = (n: number) => String(n).padStart(2, "0");
 function chromeLabel(p: Project) {
   return (
     hostOf(p.liveDemo) ??
-    (p.status ? "in development" : p.date.includes("·") ? p.date.split("·")[0].trim() : p.tags[0])
+    (p.status ? "in development" : p.note ? "private" : p.date.includes("·") ? p.date.split("·")[0].trim() : p.tags[0])
   );
 }
 
@@ -69,6 +69,7 @@ export function projectDetail(p: Project): DetailContent {
       ...(p.liveDemo ? [{ href: p.liveDemo, label: "Live demo" }] : []),
       ...(p.github ? [{ href: p.github, label: "GitHub" }] : []),
     ],
+    note: p.note,
   };
 }
 
@@ -124,6 +125,7 @@ function Window({
           {p.liveDemo && <a className="al-link" href={p.liveDemo} target="_blank" rel="noreferrer">Live demo</a>}
           {p.github && <a className="al-link" href={p.github} target="_blank" rel="noreferrer">GitHub</a>}
         </div>
+        {p.note && <p className="al-note">{p.note}</p>}
       </div>
     </article>
   );
@@ -203,7 +205,7 @@ export function ProjectReel() {
         idPrefix="school-projects"
         first={false}
         onOpen={setOpen}
-        title={<SectionTitle title="School projects." kicker="From the classroom." />}
+        title={<SectionTitle title="School projects." kicker="From the classroom." note="04 · Coursework" />}
       />
       <DetailModal content={detail} onClose={close} />
     </section>

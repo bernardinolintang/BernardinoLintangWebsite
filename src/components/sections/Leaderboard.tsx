@@ -73,6 +73,7 @@ function toDetail(c: CompetitionCard): DetailContent {
       ...(c.liveDemo ? [{ href: c.liveDemo, label: "Live demo" }] : []),
       ...(c.article ? [{ href: c.article, label: c.articleLabel ?? "Article" }] : []),
     ],
+    note: c.note,
   };
 }
 
@@ -109,6 +110,7 @@ function Panel({ c, onOpen }: { c: CompetitionCard; onOpen: () => void }) {
             <a className="al-link" href={c.article} target="_blank" rel="noreferrer">{c.articleLabel ?? "Article"}</a>
           )}
         </div>
+        {c.note && <p className="al-note">{c.note}</p>}
       </div>
     </>
   );

@@ -1,5 +1,5 @@
 import { useCallback, useMemo, useRef, useState, type CSSProperties } from "react";
-import { events, leadershipRoles, volunteerProjects } from "../../data/portfolioContent";
+import { characterReferences, events, leadershipRoles, volunteerProjects } from "../../data/portfolioContent";
 import { slugify } from "../../lib/slugify";
 import { clamp, useHashTarget, useMediaQuery, useScrollFrame, viewProgress } from "../../lib/scrollFx";
 import { CardImageCarousel } from "../CardImageCarousel";
@@ -9,7 +9,7 @@ import { DetailModal, SectionTitle, TagList, type DetailContent } from "./shared
    COMMUNITY: where the page loosens up.
    A statement that fills in as you read it, a scrapbook photo wall for
    volunteering and community work (every photo opens its full story), and
-   a leadership map with Bernard at the centre of the teams he's led.
+   a leadership map with Bernardino at the centre of the teams he's led.
    ========================================================================== */
 
 const STATEMENT = "Building useful things matters. Building them for people matters more.";
@@ -50,14 +50,17 @@ const STORIES: Story[] = [
   })),
 ];
 
-/* Deal photos out story by story, so one trip doesn't fill a whole column. */
+/* One tile per story on the wall. A story with several photos (Project Sabaidee has six,
+   the beach cleanups four) used to fill the wall with near-duplicates; now it shows its
+   best photo here and the whole set opens in the story pop-up. */
+const WALL_PHOTOS = 1;
+
 type Photo = { story: Story; src: string; pos?: string; first: boolean };
 function dealPhotos(): Photo[] {
   const out: Photo[] = [];
-  const most = Math.max(...STORIES.map((s) => s.images.length));
-  for (let k = 0; k < most; k++) {
+  for (let k = 0; k < WALL_PHOTOS; k++) {
     for (const s of STORIES) {
-      if (s.images[k]) out.push({ story: s, src: s.images[k], pos: s.imagePositions?.[k], first: k === 0 });
+      if (s.images[k]) out.push({ story: s, src: s.images[k], pos: s.imagePositions?.[k] || undefined, first: k === 0 });
     }
   }
   return out;
@@ -72,7 +75,7 @@ function toDetail(s: Story): DetailContent {
     title: s.title,
     meta: [s.date, s.location].filter(Boolean).join(" · "),
     images: s.images,
-    imagePositions: s.imagePositions,
+    imagePositions: s.imagePositions?.map((p) => p || ""),
     description: s.description,
     tags: s.tags,
     links: s.link ? [{ href: s.link, label: "View portfolio" }] : [],
@@ -180,7 +183,7 @@ function LeadershipMap() {
         </svg>
         <div className="al-node al-node-me" style={{ left: "50%", top: "50%" }}>
           <span className="al-node-img"><img src="/formal-picture.JPG" alt="" /></span>
-          <span className="al-node-label">Bernard</span>
+          <span className="al-node-label">Bernardino</span>
         </div>
         {roles.map((r, i) => (
           <button
@@ -247,7 +250,7 @@ export function Community() {
           title="Community."
           kicker="Beyond the code."
           chapter="05"
-          note={`${STORIES.length} stories · ${ROLES.length} teams led`}
+          note={`${STORIES.length} stories · ${ROLES.length} teams led · ${characterReferences.length} references`}
         />
         <Statement reduce={reduce} />
 
@@ -262,6 +265,22 @@ export function Community() {
           <p>The teams I've led. Pick a node to see what I did there.</p>
         </div>
         <LeadershipMap />
+
+        <div className="al-sub-head al-rv">
+          <h3 className="al-subhead">Before NUS.</h3>
+          <p>Character references from national service and junior college.</p>
+        </div>
+        <div className="al-refs">
+          {characterReferences.map((q) => (
+            <figure className="al-ref al-rv" key={q.name}>
+              <blockquote>“{q.text}”</blockquote>
+              <figcaption>
+                <img src={q.image} alt="" loading="lazy" onError={(e) => ((e.target as HTMLImageElement).style.display = "none")} />
+                <span><b>{q.name}</b>{q.title}</span>
+              </figcaption>
+            </figure>
+          ))}
+        </div>
       </div>
       <DetailModal content={detail} onClose={close} />
     </section>

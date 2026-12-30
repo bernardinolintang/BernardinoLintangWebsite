@@ -1,5 +1,4 @@
-/* Minimal Upstash Redis REST helper shared by the visitor counter and the
-   funnel analytics. Vercel's Upstash integration sets KV_REST_API_URL and
+/* Minimal Upstash Redis REST helper used by the funnel analytics. Vercel's Upstash integration sets KV_REST_API_URL and
    KV_REST_API_TOKEN. No extra dependency needed. */
 
 export type RedisConfig = { url: string; token: string };

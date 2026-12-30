@@ -1,8 +1,12 @@
 import { Fragment, useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from "react";
+import { Github, Linkedin, MapPin } from "lucide-react";
 import { competitions, profile, projects } from "../../data/portfolioContent";
 import { slugify } from "../../lib/slugify";
 import { askBernard, clamp, jumpTo, openPalette, useMediaQuery, useScrollFrame } from "../../lib/scrollFx";
 import { CountUp } from "./shared";
+
+/* useLayoutEffect warns during the build-time render; on the server this is a plain effect. */
+const useIsoLayoutEffect = typeof window === "undefined" ? useEffect : useLayoutEffect;
 
 /* The headline's last words roll through what a product has to survive,
    then settle on the promise. Hovering the phrase replays it. */
@@ -17,7 +21,7 @@ const SYSTEM = [
 ];
 
 const ASK_CHIPS = [
-  "What has Bernard shipped?",
+  "What has Bernardino shipped?",
   "Show me his strongest AI project",
   "Has he worked with real users?",
 ];
@@ -63,12 +67,14 @@ const SLOTS = [
 
 function OutcomeSlot({ reduce }: { reduce: boolean }) {
   const last = OUTCOMES.length - 1;
-  const [i, setI] = useState(reduce ? last : 0);
+  /* Starts on the final word so the prerendered HTML, crawlers and screenshots read the
+     full promise; the roll-through below replays it once the page is live. */
+  const [i, setI] = useState(last);
   const [run, setRun] = useState(0);
   const [widths, setWidths] = useState<number[]>([]);
   const wordRefs = useRef<(HTMLSpanElement | null)[]>([]);
 
-  useLayoutEffect(() => {
+  useIsoLayoutEffect(() => {
     const measure = () => setWidths(wordRefs.current.map((el) => el?.offsetWidth ?? 0));
     measure();
     document.fonts?.ready.then(measure).catch(() => {});
@@ -113,14 +119,15 @@ function OutcomeSlot({ reduce }: { reduce: boolean }) {
   );
 }
 
-export function Hero({ onResume }: { onResume: () => void }) {
+export function Hero() {
   const reduce = useMediaQuery("(prefers-reduced-motion: reduce)");
   const wide = useMediaQuery("(min-width: 1200px)");
   const heroRef = useRef<HTMLElement>(null);
   const fragRefs = useRef<(HTMLAnchorElement | null)[]>([]);
   const raf = useRef(0);
   const frags = wide ? heroFragments() : [];
-  const isMac = typeof navigator !== "undefined" && /Mac|iPhone|iPad/.test(navigator.platform);
+  const [isMac, setIsMac] = useState(false);
+  useEffect(() => setIsMac(/Mac|iPhone|iPad/.test(navigator.platform)), []);
 
   /* Pointer drives a soft glow, a parallax drift on the windows, and pulls
      the nearest window forward. All written to CSS vars, no re-render. */
@@ -206,7 +213,7 @@ export function Hero({ onResume }: { onResume: () => void }) {
 
         <div className="al-hero-copy">
           <img className="al-avatar al-rv" src="/formal-picture.JPG" alt="Bernardino Lintang" />
-          <div className="al-eyebrow al-rv">BERNARDINO LINTANG · AI, PRODUCT &amp; DATA</div>
+          <div className="al-eyebrow al-rv">BERNARDINO LINTANG · NUS DATA SCIENCE &amp; ANALYTICS '27</div>
           <h1 className="al-rv">
             I build AI products that{" "}
             <span className="al-hero-line2">
@@ -215,11 +222,21 @@ export function Hero({ onResume }: { onResume: () => void }) {
               <span className="al-sr">real users.</span>
             </span>
           </h1>
-          <p className="al-rv">{profile.intro}</p>
+          <p className="al-hero-sub al-rv">{profile.intro}</p>
+          <p className="al-hero-where al-rv">
+            <MapPin size={14} strokeWidth={2.25} aria-hidden="true" /> {profile.location} · Graduating Jun 2027 · Available Jul 2027
+          </p>
           <div className="al-cta-row al-rv">
             <a className="al-btn" href="#experience">View my work</a>
-            <button type="button" className="al-link" onClick={onResume}>Resume</button>
-            <a className="al-link" href="#contact">Contact</a>
+            <a className="al-link" href={"mailto:" + profile.email}>Email me</a>
+            <span className="al-icons">
+              <a href={profile.linkedin} target="_blank" rel="noreferrer" aria-label="LinkedIn profile (opens in a new tab)">
+                <Linkedin size={20} strokeWidth={2} aria-hidden="true" />
+              </a>
+              <a href={profile.github} target="_blank" rel="noreferrer" aria-label="GitHub profile (opens in a new tab)">
+                <Github size={20} strokeWidth={2} aria-hidden="true" />
+              </a>
+            </span>
           </div>
         </div>
       </div>
@@ -244,7 +261,7 @@ export function Hero({ onResume }: { onResume: () => void }) {
         <div className="al-stats">
           {profile.stats.map((s) => (
             <div className="al-stat al-rv" key={s.label}>
-              <CountUp value={s.value} reduce={reduce} />
+              <CountUp value={s.value} />
               <span>{s.label}</span>
             </div>
           ))}

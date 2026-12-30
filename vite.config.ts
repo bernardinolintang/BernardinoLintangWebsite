@@ -38,26 +38,6 @@ function portfolioChatDev(): Plugin {
   }
 }
 
-/* Serves /api/visitor-count during `npm run dev` with an in-memory count, so
-   browsing localhost never touches the real visitor counter. */
-function visitorCountDev(): Plugin {
-  let localCount = 0
-  return {
-    name: 'visitor-count-dev',
-    configureServer(server: ViteDevServer) {
-      server.middlewares.use('/api/visitor-count', (req: IncomingMessage, res: ServerResponse) => {
-        res.setHeader('Content-Type', 'application/json')
-        if (req.method !== 'POST') {
-          res.statusCode = 405
-          res.end(JSON.stringify({ error: 'Method not allowed' }))
-          return
-        }
-        res.end(JSON.stringify({ count: ++localCount }))
-      })
-    },
-  }
-}
-
 /* Serves /api/track and /api/stats during `npm run dev` using the same funnel
    core as the Vercel functions. Dev data is stored under a separate
    "funnel-dev" prefix, and the stats key for local dev is "local". */
@@ -106,7 +86,7 @@ export default defineConfig(({ mode }) => {
   return {
     base: '/',
     build: { outDir: 'dist' },
-    plugins: [portfolioChatDev(), visitorCountDev(), funnelDev()],
+    plugins: [portfolioChatDev(), funnelDev()],
     resolve: {
       alias: {
         '@': path.resolve(__dirname, './src'),

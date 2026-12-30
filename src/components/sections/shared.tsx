@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type CSSProperties } from "react";
+import { useEffect, useState, type CSSProperties } from "react";
 import { createPortal } from "react-dom";
 import { CardImageCarousel } from "../CardImageCarousel";
 import { useFocusTrap } from "../../hooks/useFocusTrap";
@@ -21,9 +21,9 @@ export function SectionTitle({
   ];
   return (
     <div className="al-title">
-      {chapter && (
+      {(chapter || note) && (
         <p className="al-chapter al-rv">
-          <b>{chapter}</b>
+          {chapter && <b>{chapter}</b>}
           {note && <span>{note}</span>}
         </p>
       )}
@@ -41,38 +41,11 @@ export function SectionTitle({
   );
 }
 
-/* Counts the last number in a stat up from zero ("1st / 76" → 76). */
-export function CountUp({ value, reduce }: { value: string; reduce: boolean }) {
-  const m = value.match(/^(.*\D)?(\d+)(\D*)$/);
-  const target = m ? parseInt(m[2], 10) : 0;
-  const [n, setN] = useState(reduce || !m ? target : 0);
-  const ref = useRef<HTMLElement>(null);
-
-  useEffect(() => {
-    if (reduce || !m || !ref.current) return;
-    let raf = 0;
-    const io = new IntersectionObserver(([e]) => {
-      if (!e.isIntersecting) return;
-      io.disconnect();
-      const t0 = performance.now();
-      const dur = 1200;
-      const tick = (t: number) => {
-        const k = Math.min(1, (t - t0) / dur);
-        setN(Math.round(target * (1 - Math.pow(1 - k, 3))));
-        if (k < 1) raf = requestAnimationFrame(tick);
-      };
-      raf = requestAnimationFrame(tick);
-    }, { threshold: 0.6 });
-    io.observe(ref.current);
-    return () => {
-      io.disconnect();
-      cancelAnimationFrame(raf);
-    };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [reduce, target]);
-
-  if (!m) return <b>{value}</b>;
-  return <b ref={ref}>{(m[1] ?? "") + n + m[3]}</b>;
+/* A stat number. It always renders its real value, so the prerendered page, crawlers
+   and screenshots never catch it mid-count at zero. (`reduce` is kept so callers
+   don't change; there is nothing left to animate.) */
+export function CountUp({ value }: { value: string; reduce?: boolean }) {
+  return <b>{value}</b>;
 }
 
 /* Shows the first few tags and folds the rest behind "+N". */
@@ -193,6 +166,8 @@ export type DetailContent = {
   tags?: string[];
   pmTags?: string[];
   links?: { href: string; label: string }[];
+  /* Plain-text line shown above the links, e.g. "Private. Walkthrough on request." */
+  note?: string;
 };
 
 /* One modal for every "read the full story" view: competition case studies,
@@ -266,6 +241,7 @@ export function DetailModal({ content, onClose }: { content: DetailContent | nul
             {c.pmTags.map((t) => <span className="al-pm-tag" key={t}>{t}</span>)}
           </div>
         )}
+        {c.note && <p className="al-note">{c.note}</p>}
         {c.links && c.links.length > 0 && (
           <div className="al-links-row">
             {c.links.map((l) => (

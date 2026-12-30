@@ -50,7 +50,7 @@ const SECTIONS: [string, string][] = [
 ];
 
 const ACTIONS: [string, string][] = [
-  ["resume_open", "Opened the resume dialog"],
+  ["resume_open", "Opened the resume dialog (retired)"],
   ["resume_email", "Requested resume by email"],
   ["resume_linkedin", "Requested resume on LinkedIn"],
   ["email_click", "Clicked Email me"],
@@ -432,7 +432,7 @@ export default function StatsPage() {
         {kpi(visits ? (reached / visits).toFixed(1) : "0.0", "Sections seen per visit (of 7)", "The average number of the 7 sections (About to Contact) that a visitor scrolled into view.")}
         {kpi(`${pct(n(counts["s:contact"]), visits)}%`, "Reached Contact", "Sessions that scrolled all the way down to the Contact section at the bottom.")}
         {kpi(knownVisitors ? `${pct(newVisitors, knownVisitors)}%` : "–", `New visitors (${returningVisitors} returning)`, "A new visitor is a browser that hasn't opened your site before. Returning means it has. Only counted from the day this was added.")}
-        {kpi(n(counts["a:resume_open"]), "Resume dialogs opened", "People who clicked the resume button and saw the 'Let's connect first' box.")}
+        {kpi(n(counts["a:resume_open"]), "Resume dialogs opened", "Retired: the resume dialog was removed in Dec 2026, so this only counts earlier visits.")}
         {kpi(n(counts["a:email_click"]) + n(counts["a:resume_email"]), "Email clicks", "Clicks on 'Email me' plus the email button inside the resume box.")}
         {kpi(n(counts["a:linkedin_click"]) + n(counts["a:github_click"]), "LinkedIn + GitHub clicks", "Clicks on your LinkedIn or GitHub profile links.")}
       </div>

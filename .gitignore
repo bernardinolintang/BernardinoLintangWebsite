@@ -26,3 +26,7 @@ Thumbs.db
 npm-debug.log*
 .vercel
 .env*
+
+# SSR build output (temporary)
+dist-server/
+scratch_tmp/

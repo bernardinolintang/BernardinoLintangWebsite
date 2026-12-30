@@ -1,5 +1,5 @@
 /* ==========================================================================
-   Knowledge base for the "Ask about Bernard" assistant.
+   Knowledge base for the "Ask about Bernardino" assistant.
    Entries are DERIVED from src/data/portfolioContent.ts, so editing the
    site content automatically updates what the chatbot knows.
    ========================================================================== */
@@ -54,23 +54,21 @@ export type PortfolioEntry = {
    These cover recruiter phrasing that the raw content doesn't use. */
 const EXTRA_KEYWORDS: Record<string, string[]> = {
   "blazereport": ["fire investigation", "scdf", "govtech", "product thinking", "real users", "user testing", "team lead", "human in the loop", "voice", "multimodal", "strongest ai project", "hackathon win"],
-  "nus-datathon-2026": ["clustering", "guardrails", "grounded ai", "hallucination", "benchmarking", "first place", "won", "groq", "llama", "dashboard", "strongest achievement"],
+  "nus-datathon-2026": ["intellicompany ai", "company intelligence", "clustering", "guardrails", "grounded ai", "hallucination", "benchmarking", "first place", "won", "groq", "llama", "dashboard", "strongest achievement"],
   "micron-aisg": ["logs", "semiconductor", "etl", "data pipeline", "parsing", "drift detection", "deployed", "production"],
   "bto-lens": ["housing", "3d", "simulation", "decision support", "real users", "consumer"],
   "sds-hackathon": ["fairness", "interpretability", "regression", "prediction", "shap", "healthcare", "insurance"],
   "careerlingo": ["career coach", "edtech", "habit", "duolingo", "linkedin", "behaviour design", "product thinking"],
   "nus-datathon-2025": ["recommendation system", "matching", "insurance", "personalisation"],
   "htx": ["rag", "vector database", "milvus", "embeddings", "data engineering", "pipelines", "government"],
-  "cpf-board": ["genai", "product development", "contact centre", "rag", "evaluation", "prompt engineering", "policy", "stakeholders", "product management experience"],
+  "cpf-board": ["genai", "product development", "public sector", "rag", "evaluation", "prompt engineering", "policy", "stakeholders", "product management experience"],
   "crayon-data": ["llm pipeline", "ingestion", "automation", "70%", "production", "ownership", "schema", "business users"],
   "superbank": ["fraud detection", "sql", "snowflake", "banking", "fintech", "risk", "anomaly detection", "feature engineering", "50 million records", "stakeholders", "analytics"],
   "covercraft": ["cover letter", "generator", "deployed", "live", "side project"],
   "af-tracker-sg": ["gym", "maps", "full stack", "deployed", "supabase", "consumer app"],
   "eksplorasi": ["outdoor", "exploration", "maps", "deployed", "consumer app", "local-first"],
   "hybrid-cnn-rag": ["medical", "dermatology", "computer vision", "rag", "coursework", "deep learning"],
-  "dna-binding": ["bioinformatics", "classification", "coursework", "benchmarking", "deep learning"],
   "question-bank": ["education", "flask", "coursework", "search", "full-text"],
-  "taylor-swift": ["r", "eda", "music", "statistics", "visualisation", "coursework"],
   "quick-copy": ["tools", "windows", "powershell", "clipboard", "application form", "job applications", "autofill", "productivity", "automation", "personal tool", "side project"],
   "convert-files": ["tools", "windows", "file converter", "conversion", "heic", "pdf", "ffmpeg", "pillow", "tkinter", "msix", "explorer", "right-click", "drag and drop", "productivity", "personal tool", "side project"],
   "product-club": ["a/b testing", "product management", "public speaking", "statistics", "experiment"],
@@ -126,12 +124,13 @@ function buildKnowledge(): PortfolioEntry[] {
       ...profile.about,
       ...profile.stats.map((s) => `${s.value}: ${s.label}`),
       profile.education,
+      `Based in ${profile.location}. Target roles: ${profile.targetRoles}`,
       profile.availability,
       `Contact: ${profile.email} · GitHub: ${profile.github} · LinkedIn: ${profile.linkedin}`,
-      "Resume is shared on request via email or LinkedIn message.",
+      `For a resume, email ${profile.email}. There is no public resume download.`,
     ],
     skills: Object.values(skills).flat(),
-    keywords: ["who is bernard", "summary", "summarise", "overview", "introduction", "recruiter", "about", "elevator pitch", "30 seconds", "availability", "graduating", "internship", "roles", "degree", "education", "nus", "resume", "cv", "contact", "email"],
+    keywords: ["who is bernardino", "who is bernard", "summary", "summarise", "overview", "introduction", "recruiter", "about", "elevator pitch", "30 seconds", "availability", "graduating", "internship", "roles", "degree", "education", "nus", "resume", "cv", "contact", "email"],
     url: "#about",
   }));
 
@@ -174,7 +173,7 @@ function buildKnowledge(): PortfolioEntry[] {
           ? [
               `Problem: ${cs.problem}`,
               `Users: ${cs.users}`,
-              `Bernard's role: ${cs.role}`,
+              `Bernardino's role: ${cs.role}`,
               `Product decision: ${cs.productDecision}`,
               `AI workflow: ${cs.aiWorkflow}`,
               `Impact: ${cs.impact}`,
@@ -231,7 +230,7 @@ function buildKnowledge(): PortfolioEntry[] {
       summary: `${t.tagline} ${t.description}`.slice(0, 220),
       details: [
         t.description,
-        "A small personal tool Bernard built for himself and uses day to day, shown in the Tools section under Projects.",
+        "A small personal tool Bernardino built for himself and uses day to day, shown in the Tools section under Projects.",
         `Built with: ${t.builtWith.join(", ")}.${t.builtNote ? " " + t.builtNote : ""}`,
         ...(t.url ? ["Source code available on GitHub."] : []),
       ],
@@ -250,7 +249,7 @@ function buildKnowledge(): PortfolioEntry[] {
       title: `Skills: ${group}`,
       summary: `${group}: ${items.join(", ")}.`,
       details: [
-        `Bernard's ${group} toolkit: ${items.join(", ")}.`,
+        `Bernardino's ${group} toolkit: ${items.join(", ")}.`,
         "These are applied across his internships, competitions, and shipped projects listed on the site.",
       ],
       skills: items,

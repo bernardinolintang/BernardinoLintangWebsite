@@ -791,15 +791,6 @@
 }
 .al-footer a { color: #a1a1a6; text-decoration: none; transition: color .2s; }
 .al-footer a:hover { color: #fff; }
-.al-visitor { display: inline-flex; align-items: center; gap: 8px; animation: al-visitor-in .6s ease both; }
-.al-visitor strong { color: #c4b5fd; font-weight: 600; font-variant-numeric: tabular-nums; }
-.al-visitor-dot {
-  width: 6px; height: 6px; border-radius: 50%; background: #34d399;
-  box-shadow: 0 0 0 0 rgba(52,211,153,.5); animation: al-visitor-pulse 2.4s ease-out infinite;
-}
-@keyframes al-visitor-in { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
-@keyframes al-visitor-pulse { 0% { box-shadow: 0 0 0 0 rgba(52,211,153,.5); } 80%, 100% { box-shadow: 0 0 0 6px rgba(52,211,153,0); } }
-@media (prefers-reduced-motion: reduce) { .al-visitor, .al-visitor-dot { animation: none; } }
 
 /* ==========================================================================
    DETAIL MODAL (competitions, projects, community stories)
@@ -1302,3 +1293,58 @@
   .al-sector, .al-tool-body, .al-tool-media img, .al-shotbox { transition-duration: .01s; animation: none; }
   .al-sector.al-card-highlight .al-sector-body { animation: none; }
 }
+
+/* ==========================================================================
+   AUDIT PASS (Dec 2026): hero identity line, social icons, resume download,
+   plain-text notes for projects without a public link, character references.
+   ========================================================================== */
+
+/* The hero is above the fold and prerendered: it is visible at first paint
+   (no waiting for JS to reveal it), so crawlers, link unfurlers and screenshots
+   always see the real text and numbers. Sections further down still reveal on scroll. */
+.al-hero .al-rv { opacity: 1; transform: none; }
+.al-hero .al-hero-sub { max-width: 640px; }
+.al-hero-where {
+  display: inline-flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 4px 6px;
+  margin: -6px auto 20px !important; font-size: 14px !important; font-weight: 600; color: var(--al-ink) !important;
+}
+.al-hero-where svg { color: var(--al-accent); }
+.al-icons { display: inline-flex; align-items: center; gap: 6px; margin-left: 4px; padding-left: 18px; border-left: 1px solid rgba(0,0,0,.12); }
+.al-icons a {
+  display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%;
+  color: var(--al-ink); background: rgba(0,0,0,.05); transition: background .2s, color .2s, transform .2s;
+}
+.al-icons a:hover { background: var(--al-accent); color: #fff; transform: translateY(-1px); }
+@media (max-width: 520px) {
+  /* Row 1: View my work + Email me. Row 2: LinkedIn + GitHub. Keeps every CTA above the fold on a phone. */
+  .al-icons { margin-left: 0; padding-left: 0; border-left: 0; }
+  .al-hero .al-cta-row { row-gap: 2px; }
+  .al-hero-where { font-size: 13px !important; margin-bottom: 14px !important; }
+}
+
+/* Contact: visible email, social row, resume link */
+.al-finale-email { display: inline-flex; align-items: center; gap: 8px; margin: -12px 0 28px; font-size: 18px; font-weight: 600; color: #fff; }
+.al-finale-email a { color: #fff; text-decoration: underline; text-underline-offset: 4px; text-decoration-color: rgba(255,255,255,.35); word-break: break-all; }
+.al-finale-email a:hover { text-decoration-color: #fff; }
+.al-social { display: flex; justify-content: center; flex-wrap: wrap; gap: 10px 22px; margin-top: 26px; color: #a1a1a6; font-size: 15px; }
+.al-social a, .al-social span { display: inline-flex; align-items: center; gap: 8px; color: #d1d1d6; text-decoration: none; min-height: 44px; }
+.al-social a:hover { color: #fff; text-decoration: underline; }
+.al-footer-links { display: inline-flex; flex-wrap: wrap; justify-content: center; gap: 4px 18px; }
+.al-footer { text-align: center; }
+
+
+/* Plain-text line for a card with no public link ("Private. Walkthrough on request.") */
+.al-note { margin-top: 14px; font-size: 13.5px; line-height: 1.4; color: var(--al-ink-2); font-style: italic; }
+.al-win-body .al-note { margin-top: 12px; font-size: 13px; }
+
+/* Character references (Army, JC) under Community */
+.al-refs { display: grid; grid-template-columns: repeat(2, 1fr); gap: 18px; margin-top: 8px; }
+.al-ref { background: #fff; border-radius: 18px; padding: 22px 24px; box-shadow: var(--al-shadow); }
+.al-ref blockquote { font-size: 15px; line-height: 1.55; color: var(--ink-body); }
+.al-ref figcaption { display: flex; align-items: center; gap: 12px; margin-top: 16px; font-size: 13px; color: var(--al-ink-2); }
+.al-ref figcaption img { width: 36px; height: 36px; border-radius: 10px; object-fit: contain; background: #fff; box-shadow: var(--al-shadow); padding: 2px; }
+.al-ref figcaption b { display: block; color: var(--al-ink); font-size: 14px; }
+@media (max-width: 760px) { .al-refs { grid-template-columns: 1fr; } }
+
+/* Chapter label without a number */
+.al-chapter span:only-child { letter-spacing: .1em; }

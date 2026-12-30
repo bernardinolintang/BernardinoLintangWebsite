@@ -13,6 +13,10 @@ import { DetailModal, SectionTitle, TagList, type DetailBlock, type DetailConten
    moving from data work toward AI products. On desktop the section pins and
    scrolling moves a playhead through every role; the panel below morphs to
    the active one. Narrow screens get a plain vertical timeline instead.
+   The rail reads newest first, left to right: "Next?", then IBM, HTX, CPF,
+   Crayon Data and Superbank, with the years running backwards. The section
+   opens on IBM, and the playhead walks back through time. There is deliberately
+   no "now" marker: every role here has ended.
    ========================================================================== */
 
 const MONTHS = ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"];
@@ -22,8 +26,8 @@ const LANES = [
   { key: "product", label: "Product" },
 ] as const;
 
-/* The open end of the rail. Kept in step with profile.availability. */
-const NEXT = { month: 2027 * 12 + 5, label: "Next", when: "mid-2027" };
+/* The open end of the rail: graduate roles from Jul 2027 (month index 6). Kept in step with profile.availability. */
+const NEXT = { month: 2027 * 12 + 6, label: "Next", when: "Jul 2027" };
 
 /* Scroll distance (in vh) spent on each stop while pinned. */
 const STEP_VH = 62;
@@ -60,7 +64,8 @@ function buildStops(): Stop[] {
       stops[i].start = mid;
     }
   }
-  return stops;
+  // Newest first: the section opens on the most recent role.
+  return stops.reverse();
 }
 
 const pad = (n: number) => String(n).padStart(2, "0");
@@ -146,14 +151,14 @@ function NextDetail() {
       <div className="al-stage-id">
         <div className="al-stage-name">Next<span className="al-stage-q">?</span></div>
         <div className="al-stage-role">Graduate role · {NEXT.when}</div>
-        <div className="al-stage-focus">AI · ML · Data Engineering</div>
+        <div className="al-stage-focus">AI Product · Product Analytics · Applied AI</div>
         <Lanes on={["data", "ai", "product"]} />
       </div>
       <div className="al-stage-body al-stage-next">
-        <p>{profile.availability} If you're building production AI systems and need someone who ships, this is where you come in.</p>
+        <p>{profile.availability} If you're building AI products and need someone who ships, this is where you come in.</p>
         <div className="al-cta-row al-cta-left">
           <a className="al-btn" href="#contact">Let's talk</a>
-          <button type="button" className="al-link" onClick={() => askBernard("Why would Bernard be a strong hire for an AI team?")}>
+          <button type="button" className="al-link" onClick={() => askBernard("Why would Bernardino be a strong hire for an AI product team?")}>
             Ask why
           </button>
         </div>
@@ -175,16 +180,14 @@ export function CareerRail() {
   const railRef = useRef<HTMLDivElement>(null);
   const steps = stops.length + 1; // every role, then "what's next"
 
-  /* Map months to % along the rail */
-  const t0 = Math.floor(stops[0].start) - 1;
+  /* Map months to % along the rail. The axis is mirrored: later months sit further left. */
+  const t0 = Math.floor(stops[stops.length - 1].start) - 1; // stops are newest first, so the last one is the oldest
   const t1 = NEXT.month + 2;
-  const pos = (m: number) => ((m - t0) / (t1 - t0)) * 100;
+  const pos = (m: number) => ((t1 - m) / (t1 - t0)) * 100;
   const centers = [...stops.map((s) => pos((s.start + s.end) / 2)), pos(NEXT.month + 0.5)];
-  const now = new Date();
-  const nowMonth = now.getFullYear() * 12 + now.getMonth() + 0.5;
   const years: { y: number; at: number }[] = [];
-  for (let y = Math.floor(t0 / 12); y <= Math.floor(t1 / 12); y++) {
-    years.push({ y, at: Math.max(0, pos(y * 12)) });
+  for (let y = Math.floor(t1 / 12); y >= Math.floor(t0 / 12); y--) {
+    years.push({ y, at: Math.max(0, pos(y * 12 + 12)) }); // a year's label sits at its left (latest) edge
   }
 
   /* Pinned: scroll position → playhead + active stop */
@@ -263,17 +266,16 @@ export function CareerRail() {
                       "al-rail-bar al-bar-" + l.key +
                       (i === active ? " is-on" : i < active ? " is-past" : "")
                     }
-                    style={{ left: `${pos(s.start)}%`, width: `${pos(s.end) - pos(s.start)}%` }}
+                    style={{ left: `${pos(s.end)}%`, width: `${pos(s.start) - pos(s.end)}%` }}
                   />
                 ) : null,
               )}
               <span
                 className={"al-rail-bar al-rail-bar-next" + (active === stops.length ? " is-on" : "")}
-                style={{ left: `${pos(NEXT.month)}%`, width: `${pos(NEXT.month + 1) - pos(NEXT.month)}%` }}
+                style={{ left: `${pos(NEXT.month + 1)}%`, width: `${pos(NEXT.month) - pos(NEXT.month + 1)}%` }}
               />
             </div>
           ))}
-          <span className="al-rail-now" style={{ left: `${pos(nowMonth)}%` }}><i>Now</i></span>
           <span className="al-rail-head" />
         </div>
       </div>
@@ -296,14 +298,14 @@ export function CareerRail() {
     </div>
   );
 
-  /* ---------- narrow screens: vertical timeline, newest first ---------- */
+  /* ---------- narrow screens: vertical timeline, newest first (IBM on top) ---------- */
   if (!wide) {
     return (
       <section className="al-section" id="experience">
         <div className="al-wrap">
           <SectionTitle title="Experience." kicker="Production, not prototypes." chapter="02" note={`${stops.length} internships`} />
           <ol className="al-tl">
-            {[...stops].reverse().map((s) => (
+            {stops.map((s) => (
               <li className="al-tl-item al-rv" id={s.slug} key={s.slug}>
                 <StopDetail stop={s} onOpen={setDetail} />
               </li>

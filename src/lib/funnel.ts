@@ -132,8 +132,7 @@ export function startFunnel(links: { github: string; linkedin: string }): () => 
     const a = (e.target as Element | null)?.closest?.("a[href]") as HTMLAnchorElement | null;
     if (!a) return;
     const href = a.getAttribute("href") || "";
-    if (href.startsWith("mailto:")) trackAction(a.closest(".al-modal") ? "resume_email" : "email_click");
-    else if (href.includes("linkedin.com/messaging")) trackAction("resume_linkedin");
+    if (href.startsWith("mailto:")) trackAction("email_click");
     else if (sameUrl(a.href, links.linkedin)) trackAction("linkedin_click");
     else if (a.href.replace(/\/$/, "").toLowerCase() === links.github.replace(/\/$/, "").toLowerCase()) trackAction("github_click");
   };

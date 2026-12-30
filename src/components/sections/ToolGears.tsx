@@ -262,7 +262,7 @@ export function ToolGears() {
     <div className="al-section al-tools" id="tools" data-hl="tools-gears">
       <div className="al-wrap">
         <div className="al-tools-head">
-          <SectionTitle title="Small tools." kicker="Daily use." chapter="04" note="Tools I built for myself" />
+          <SectionTitle title="Small tools." kicker="Daily use." note="04 · Tools I built for myself" />
           <p className="al-tools-sub al-rv">
             Things I built because I kept doing them by hand. <b>Hover a half to read it, or drag the gear to spin it.</b>
           </p>
