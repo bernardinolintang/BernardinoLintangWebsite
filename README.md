@@ -1,10 +1,10 @@
-# Bernardino Lintang — Portfolio Website
+# Bernardino Lintang: Portfolio Website
 
-[![Deployed on Vercel](https://img.shields.io/badge/Deployed%20on-Vercel-000000?style=for-the-badge&logo=vercel&logoColor=white)](https://bernardino-lintang-website.vercel.app/)
+[![Deployed on Vercel](https://img.shields.io/badge/Deployed%20on-Vercel-000000?style=for-the-badge&logo=vercel&logoColor=white)](https://bernardinolintang.com)
 
 Personal portfolio website for **Bernardino Lintang**, a Data Science & Analytics student at the National University of Singapore (NUS) specialising in AI engineering, GenAI systems, and data infrastructure.
 
-**Live:** [bernardino-lintang-website.vercel.app](https://bernardino-lintang-website.vercel.app/)
+**Live:** [bernardinolintang.com](https://bernardinolintang.com)
 
 ---
 
