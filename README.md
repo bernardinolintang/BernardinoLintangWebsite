@@ -2,7 +2,7 @@
 
 [![Deployed on Vercel](https://img.shields.io/badge/Deployed%20on-Vercel-000000?style=for-the-badge&logo=vercel&logoColor=white)](https://bernardinolintang.com)
 
-Personal portfolio website for **Bernardino Lintang**, a Data Science & Analytics student at the National University of Singapore (NUS) specialising in AI engineering, GenAI systems, and data infrastructure.
+Personal portfolio website for **Bernardino Lintang**, a final year Data Science and Analytics student at the National University of Singapore (NUS), graduating June 2027. I build AI and data products and I am looking for graduate roles from July 2027 in product management, product analytics and applied AI.
 
 **Live:** [bernardinolintang.com](https://bernardinolintang.com)
 
